@@ -1,0 +1,67 @@
+# GridCast Maroc - local development stack
+#   docker compose up -d --build        (API keys: copy .env.example to .env first)
+# MLflow  http://localhost:5000 | API http://localhost:8000/docs | Prefect http://localhost:4200
+name: gridcast
+
+services:
+  mlflow:
+    build: { context: ., dockerfile: docker/Dockerfile.mlflow }
+    image: gridcast/mlflow:latest
+    ports: ["5000:5000"]
+    volumes: ["mlflow-data:/mlflow"]
+    restart: unless-stopped
+    mem_limit: 768m
+
+  api:
+    build: { context: ., dockerfile: docker/Dockerfile.api }
+    image: gridcast/api:latest
+    ports: ["8000:8000"]
+    environment:
+      GRIDCAST_MLFLOW_TRACKING_URI: http://mlflow:5000
+      GRIDCAST_API_KEY_HASHES: ${GRIDCAST_API_KEY_HASHES:?set it in .env (scripts/gen_api_key.py)}
+      GRIDCAST_RATE_LIMIT: ${GRIDCAST_RATE_LIMIT:-60/minute}
+      GRIDCAST_CORS_ORIGINS: ${GRIDCAST_CORS_ORIGINS:-http://localhost:1880}
+    volumes:
+      # live load history and drift report (written by the simulator / drift_check)
+      - ./data/processed/hourly.parquet:/app/data/processed/hourly.parquet:ro
+      - ./reports:/app/reports:ro
+    depends_on:
+      mlflow: { condition: service_healthy }
+    restart: unless-stopped
+    mem_limit: 1g
+
+  prefect-server:
+    image: gridcast/prefect-worker:latest
+    build: { context: ., dockerfile: docker/Dockerfile.worker }
+    command: ["prefect", "server", "start", "--host", "0.0.0.0", "--port", "4200"]
+    ports: ["4200:4200"]
+    environment:
+      PREFECT_UI_API_URL: http://localhost:4200/api
+      PREFECT_SERVER_API_HOST: 0.0.0.0
+    volumes: ["prefect-data:/root/.prefect"]
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request;urllib.request.urlopen('http://127.0.0.1:4200/api/health', timeout=2)"]
+      interval: 15s
+      timeout: 3s
+      start_period: 40s
+      retries: 5
+    restart: unless-stopped
+    mem_limit: 1g
+
+  prefect-worker:
+    image: gridcast/prefect-worker:latest
+    # creates the work pool + deployments (code path /app), then starts the worker
+    command: ["sh", "-c", "prefect work-pool create gridcast-pool --type process 2>/dev/null; python flows/deploy.py && prefect worker start --pool gridcast-pool --type process"]
+    environment:
+      PREFECT_API_URL: http://prefect-server:4200/api
+      MLFLOW_TRACKING_URI: http://mlflow:5000
+    volumes: [".:/app"]
+    depends_on:
+      prefect-server: { condition: service_healthy }
+      mlflow: { condition: service_healthy }
+    restart: unless-stopped
+    mem_limit: 3g
+
+volumes:
+  mlflow-data:
+  prefect-data:

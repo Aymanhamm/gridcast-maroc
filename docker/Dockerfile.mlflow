@@ -1,0 +1,28 @@
+# syntax=docker/dockerfile:1
+# GridCast Maroc - MLflow tracking server + Model Registry, serving artifacts over HTTP
+FROM python:3.12-slim
+COPY --from=ghcr.io/astral-sh/uv:0.9 /uv /usr/local/bin/uv
+ENV UV_HTTP_TIMEOUT=300 UV_HTTP_RETRIES=10 UV_LINK_MODE=copy UV_SYSTEM_PYTHON=1
+
+# one uvicorn worker, no GenAI job runner (8 huey consumers, ~1.5 GB of RAM, unused here)
+ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1 PIP_NO_CACHE_DIR=1 PIP_DISABLE_PIP_VERSION_CHECK=1 \
+    MLFLOW_DISABLE_AGENT_HINT=1 MLFLOW_WORKERS=1 MLFLOW_SERVER_ENABLE_JOB_EXECUTION=false \
+    MLFLOW_ALLOWED_HOSTS="localhost,localhost:*,127.0.0.1,127.0.0.1:*,mlflow,mlflow:*,mlflow.gridcast,mlflow.gridcast:*,host.docker.internal,host.docker.internal:*"
+
+COPY requirements/mlflow.txt /tmp/mlflow.txt
+RUN --mount=type=cache,target=/root/.cache/uv uv pip install -r /tmp/mlflow.txt
+
+RUN useradd --create-home --uid 10001 mlflow && mkdir -p /mlflow/artifacts && chown -R mlflow /mlflow
+USER mlflow
+VOLUME ["/mlflow"]
+EXPOSE 5000
+HEALTHCHECK --interval=15s --timeout=3s --start-period=30s --retries=5 \
+    CMD python -c "import urllib.request,sys; sys.exit(0 if urllib.request.urlopen('http://127.0.0.1:5000/health', timeout=2).status == 200 else 1)"
+
+# runs: sqlite in the /mlflow volume; artifacts: /mlflow/artifacts, proxied by the server (mlflow-artifacts:/)
+CMD mlflow server \
+    --backend-store-uri sqlite:////mlflow/mlflow.db \
+    --artifacts-destination /mlflow/artifacts \
+    --serve-artifacts \
+    --host 0.0.0.0 --port 5000 --workers "$MLFLOW_WORKERS" \
+    --allowed-hosts "$MLFLOW_ALLOWED_HOSTS"

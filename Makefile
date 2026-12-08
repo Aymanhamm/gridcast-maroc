@@ -14,7 +14,7 @@ DVC := $(PY) -m dvc
 # Rich console output (Prefect) needs UTF-8 on Windows
 export PYTHONUTF8 := 1
 
-.PHONY: help setup ingest repro push pull test register gates promote retrain drift mlflow-ui prefect-server prefect-deploy prefect-worker
+.PHONY: help setup ingest repro push pull test register gates promote retrain drift mlflow-up mlflow-ui mlflow-ui-archive up down logs prefect-server prefect-deploy prefect-worker
 
 help:
 	@echo setup   - create .venv (Python 3.12) and install requirements
@@ -26,7 +26,8 @@ help:
 	@echo register / gates / promote - registry steps (challenger, quality gates, promotion)
 	@echo retrain - run the Prefect retrain flow locally (FORCE=1 to force training)
 	@echo drift   - run the Prefect drift_check flow locally
-	@echo mlflow-ui      - MLflow UI on http://127.0.0.1:5000
+	@echo mlflow-up      - MLflow server (docker) on http://localhost:5000, needed by repro/retrain
+	@echo up / down / logs - full docker-compose stack (mlflow, api, prefect-server, prefect-worker)
 	@echo prefect-server - Prefect server and UI on http://127.0.0.1:4200
 	@echo prefect-deploy - create the work pool and the scheduled deployments
 	@echo prefect-worker - start a process worker for the gridcast pool
@@ -67,8 +68,23 @@ retrain:
 drift:
 	$(PY) flows/drift_check.py
 
-mlflow-ui:
-	$(PY) -m mlflow ui --backend-store-uri sqlite:///mlflow.db --port 5000
+mlflow-up:
+	docker compose up -d mlflow
+	@echo MLflow: http://localhost:5000
+
+mlflow-ui: mlflow-up
+
+mlflow-ui-archive:
+	$(PY) -m mlflow ui --backend-store-uri sqlite:///mlflow.db --port 5001
+
+up:
+	docker compose up -d --build
+
+down:
+	docker compose down
+
+logs:
+	docker compose logs -f --tail 50
 
 prefect-server:
 	$(PY) -m prefect server start

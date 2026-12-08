@@ -1,0 +1,19 @@
+# API image - pinned to the training environment (pickled models must load identically)
+pandas==2.3.3
+numpy==2.5.5
+pyarrow==26.0.1
+pyyaml==6.0.4
+requests==2.34.2
+scikit-learn==1.9.1
+scipy==1.18.1
+lightgbm==4.7.0
+xgboost-cpu==2.1.4
+cloudpickle==3.1.3
+mlflow-skinny==3.18.0
+fastapi==0.165.2
+starlette==1.10.0
+uvicorn[standard]==0.56.0
+pydantic==2.14.4
+pydantic-settings==2.16.4
+slowapi==0.1.10
+prometheus-client==0.26.0

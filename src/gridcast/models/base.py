@@ -8,6 +8,7 @@ keeps the walk-forward backtest affordable on a laptop and is documented in the 
 from __future__ import annotations
 
 import inspect
+import os
 import warnings
 import logging
 from abc import ABC, abstractmethod
@@ -241,6 +242,7 @@ def make_model(name: str, params: dict) -> ForecastModel:
 
 def enabled_models(params: dict) -> list[str]:
     names = list(params["models"]["candidates"])
-    if "h2o" in names and not params["models"]["h2o"].get("enabled", True):
+    h2o_off = not params["models"]["h2o"].get("enabled", True) or os.environ.get("GRIDCAST_DISABLE_H2O") == "1"
+    if "h2o" in names and h2o_off:
         names.remove("h2o")
     return names

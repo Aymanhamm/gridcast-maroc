@@ -1,0 +1,12 @@
+# Prefect worker image: runs the retrain / drift_check flows (DVC pipeline, MLflow, registry).
+# H2O is left out (needs a JVM): GRIDCAST_DISABLE_H2O=1 in the container.
+-r serving.txt
+openpyxl>=3.1
+ucimlrepo>=0.0.7
+matplotlib>=3.8
+dvc==3.67.1
+# flaml without [automl]: that extra pulls the CUDA build of xgboost (+321 MB nccl);
+# its real deps (lightgbm, xgboost-cpu, scipy, pandas, scikit-learn) are pinned in serving.txt
+flaml==2.8.0
+mlflow==3.18.0
+prefect==3.9.6
