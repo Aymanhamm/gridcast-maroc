@@ -1,0 +1,46 @@
+# GridCast Maroc - DVC pipeline.
+# Raw data (data/raw) is versioned with `dvc add` (see data/raw.dvc).
+# Sprint 1: clean -> weather -> prepare. Sprint 2 adds features -> train -> evaluate.
+stages:
+  clean:
+    cmd: python -m gridcast.data.clean
+    deps:
+      - src/gridcast/data/clean.py
+      - data/raw
+    params:
+      - cleaning
+      - series
+      - data.tetouan
+      - data.morocco.raw_file
+    outs:
+      - data/interim/load_hourly.parquet
+      - data/interim/weather_dataset_hourly.parquet
+    metrics:
+      - reports/data_quality.json:
+          cache: false
+
+  weather:
+    cmd: python -m gridcast.data.weather
+    deps:
+      - src/gridcast/data/weather.py
+      - data/interim/load_hourly.parquet
+    params:
+      - open_meteo.archive_url
+      - open_meteo.hourly_vars
+      - open_meteo.timezone
+      - open_meteo.wind_speed_unit
+      - series
+    outs:
+      - data/external/weather
+
+  prepare:
+    cmd: python -m gridcast.data.prepare
+    deps:
+      - src/gridcast/data/prepare.py
+      - data/interim/load_hourly.parquet
+      - data/interim/weather_dataset_hourly.parquet
+      - data/external/weather
+    params:
+      - cleaning.weather_max_interp_gap_hours
+    outs:
+      - data/processed/hourly.parquet

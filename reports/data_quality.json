@@ -1,0 +1,72 @@
+{
+  "tetouan-quads": {
+    "start": "2017-01-01 00:00:00",
+    "end": "2017-12-30 23:00:00",
+    "n_hours": 8736,
+    "duplicated_timestamps": 0,
+    "zero_readings": 0,
+    "hours_missing_before_interp": 0,
+    "hours_missing_after_interp": 0,
+    "unit": "kW"
+  },
+  "tetouan-smir": {
+    "start": "2017-01-01 00:00:00",
+    "end": "2017-12-30 23:00:00",
+    "n_hours": 8736,
+    "duplicated_timestamps": 0,
+    "zero_readings": 0,
+    "hours_missing_before_interp": 0,
+    "hours_missing_after_interp": 0,
+    "unit": "kW"
+  },
+  "tetouan-boussafou": {
+    "start": "2017-01-01 00:00:00",
+    "end": "2017-12-30 23:00:00",
+    "n_hours": 8736,
+    "duplicated_timestamps": 0,
+    "zero_readings": 0,
+    "hours_missing_before_interp": 0,
+    "hours_missing_after_interp": 0,
+    "unit": "kW"
+  },
+  "laayoune": {
+    "start": "2022-09-14 17:00:00",
+    "end": "2024-05-24 00:00:00",
+    "n_hours": 14816,
+    "duplicated_timestamps": 12,
+    "zero_readings": 1465,
+    "hours_missing_before_interp": 80,
+    "hours_missing_after_interp": 65,
+    "unit": "A"
+  },
+  "boujdour": {
+    "start": "2022-09-14 17:00:00",
+    "end": "2024-05-24 00:00:00",
+    "n_hours": 14816,
+    "duplicated_timestamps": 12,
+    "zero_readings": 1413,
+    "hours_missing_before_interp": 84,
+    "hours_missing_after_interp": 76,
+    "unit": "A"
+  },
+  "foum-el-oued": {
+    "start": "2022-09-14 17:00:00",
+    "end": "2024-05-24 00:00:00",
+    "n_hours": 14816,
+    "duplicated_timestamps": 12,
+    "zero_readings": 4323,
+    "hours_missing_before_interp": 255,
+    "hours_missing_after_interp": 241,
+    "unit": "A"
+  },
+  "marrakech": {
+    "start": "2023-01-09 10:00:00",
+    "end": "2024-01-09 00:00:00",
+    "n_hours": 8751,
+    "duplicated_timestamps": 3,
+    "zero_readings": 101,
+    "hours_missing_before_interp": 51,
+    "hours_missing_after_interp": 48,
+    "unit": "kW"
+  }
+}
