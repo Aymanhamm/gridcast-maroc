@@ -43,13 +43,13 @@ def file_md5(path) -> str:
     return h.hexdigest()
 
 
-def log_pyfunc(wrapper: GridcastPyfunc, X_example: pd.DataFrame) -> None:
+def log_pyfunc(wrapper: GridcastPyfunc, X_example: pd.DataFrame) -> str:
+    """Log the pyfunc model in the active run and return its model URI."""
     kwargs = dict(python_model=wrapper, input_example=X_example.head(3),
                   pip_requirements=["pandas", "scikit-learn", "lightgbm", "xgboost", "mlflow"])
     if int(mlflow.__version__.split(".")[0]) >= 3:
-        mlflow.pyfunc.log_model(name="model", **kwargs)
-    else:
-        mlflow.pyfunc.log_model(artifact_path="model", **kwargs)
+        return mlflow.pyfunc.log_model(name="model", **kwargs).model_uri
+    return mlflow.pyfunc.log_model(artifact_path="model", **kwargs).model_uri
 
 
 def backtest_series(sid: str, df: pd.DataFrame, params: dict, cols: list[str]):
@@ -95,7 +95,7 @@ def main() -> None:
     models_dir = project_path(params["train"]["models_dir"])
     models_dir.mkdir(parents=True, exist_ok=True)
 
-    all_preds, runs = [], {"parent_run_id": None, "runs": {}}
+    all_preds, runs = [], {"parent_run_id": None, "runs": {}, "model_uris": {}}
     run_name = f"train-{datetime.now():%Y%m%d-%H%M%S}"
     try:
         with mlflow.start_run(run_name=run_name) as parent:
@@ -105,16 +105,23 @@ def main() -> None:
                 "features": ",".join(cols), "min_train_months": params["backtest"]["min_train_months"],
                 "max_folds": params["backtest"]["max_folds"], "models": ",".join(enabled_models(params)),
             })
+            cutoffs = params["train"].get("cutoff") or {}
             for sid, cfg in params["series"].items():
                 sdf = df[df.series_id == sid]
+                if cutoffs.get(sid):
+                    sdf = sdf[sdf.timestamp < pd.Timestamp(cutoffs[sid])]
+                    log.info("[%s] training cutoff %s", sid, cutoffs[sid])
+                train_end = str(sdf.timestamp.max())
                 preds, finals, timings, folds = backtest_series(sid, sdf, params, cols)
                 all_preds.append(preds)
                 runs["runs"][sid] = {}
+                runs["model_uris"][sid] = {}
                 for name, model in finals.items():
                     with mlflow.start_run(run_name=f"{sid}/{name}", nested=True) as child:
                         mlflow.set_tags({"series_id": sid, "model": name, "unit": cfg["unit"],
                                          "city": cfg["city"], "zone": cfg["zone"],
-                                         "servable": str(model.servable).lower()})
+                                         "servable": str(model.servable).lower(),
+                                         "train_end": train_end, "data_md5": file_md5(feats_path)})
                         mlflow.log_params({**model.get_params(), "n_folds": len(folds),
                                            "folds": ",".join(f.label for f in folds),
                                            "n_train_rows": len(sdf)})
@@ -124,8 +131,8 @@ def main() -> None:
                             sdir = models_dir / sid
                             sdir.mkdir(parents=True, exist_ok=True)
                             joblib.dump({"estimator": est, "features": cols}, sdir / f"{name}.joblib")
-                            log_pyfunc(GridcastPyfunc(est, cols, sid, name, cfg["unit"]),
-                                       sdf[cols])
+                            runs["model_uris"][sid][name] = log_pyfunc(
+                                GridcastPyfunc(est, cols, sid, name, cfg["unit"]), sdf[cols])
                         elif name == "h2o" and getattr(model, "leaderboard", None) is not None:
                             mlflow.log_text(model.leaderboard.to_csv(index=False), "h2o_leaderboard.csv")
                         runs["runs"][sid][name] = child.info.run_id

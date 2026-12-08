@@ -120,6 +120,9 @@ class FlamlModel(ForecastModel):
         return p
 
     def export(self):
+        # serving predicts 24 rows at a time: thread-pool start-up (n_jobs=-1) costs more than it saves
+        if "n_jobs" in self.estimator.get_params():
+            self.estimator.set_params(n_jobs=1)
         return self.estimator
 
 
