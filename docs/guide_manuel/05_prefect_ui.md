@@ -9,6 +9,13 @@ automatique du réentraînement, montrée en démo.
 - `make setup` et `make repro` faits ; registre initialisé (`make register gates promote` ou un run du flow `retrain`).
 - **3 fenêtres PowerShell**, toutes dans `D:\PROJECTS\gridcast-maroc`.
 - Port 4200 libre.
+- MLflow démarré (`make mlflow-up`), car les flows enregistrent leurs runs sur `http://localhost:5000`.
+
+> **Variante Docker (Sprint 4)** : `make up` lance aussi `prefect-server` et `prefect-worker` en conteneurs ; le worker
+> crée le pool et les deployments au démarrage. Dans ce cas, saute les étapes 1, 3, 4 et 5 : ouvre directement
+> `http://localhost:4200` (✅ dans **Work Pools**, `gridcast-pool` a un worker *Online*) et continue à l'étape 6.
+> Lancement en ligne de commande : `docker compose exec prefect-worker prefect deployment run drift_check/drift-daily`.
+> Ne lance pas en même temps le serveur local (`make prefect-server`) : les deux utilisent le port 4200.
 
 ## 3. Étapes
 1. **Fenêtre 1 — serveur :**

@@ -12,7 +12,7 @@ Tétouan (zones Quads, Smir, Boussafou), Laâyoune, Boujdour, Foum El Oued et Ma
 | 1 — Données | ingestion UCI 849 et 1158, nettoyage horaire, météo Open-Meteo, DVC | ✅ |
 | 2 — Modèles | features, baseline, Ridge, FLAML, H2O, backtesting, MLflow | ✅ |
 | 3 — Registre | Model Registry, gates, Prefect | ✅ |
-| 4 — API | FastAPI, sécurité, tests, Docker | ⏳ |
+| 4 — API | FastAPI, sécurité, tests, Docker | ✅ |
 | 5 — Kubernetes | kind, rolling update, rollback | ⏳ |
 | 6 — Intégration | simulateur, Flutter, démo | ⏳ |
 
@@ -74,6 +74,22 @@ make retrain FORCE=1                         # flow Prefect retrain complet, en 
 make drift                                   # flow Prefect drift_check, en local
 make prefect-server                          # UI Prefect http://127.0.0.1:4200 (puis prefect-deploy, prefect-worker)
 ```
+
+## API et conteneurs
+
+Voir [docs/api.md](docs/api.md). FastAPI avec `/forecast`, `/models`, `/health`, `/ready` (503 tant que les champions
+ne sont pas chargés), `/metrics` (Prometheus) ; clé `X-API-Key` (empreintes SHA-256), limite 60/min, CORS configurable.
+
+```powershell
+copy .env.example .env                       # puis coller l'empreinte donnée par :
+python scripts/gen_api_key.py demo           # affiche la clé (à garder) et nom:sha256 (pour .env)
+make mlflow-up                               # serveur MLflow en conteneur : http://localhost:5000
+make retrain FORCE=1                         # premier entraînement enregistré sur ce serveur
+make up                                      # mlflow + api (8000) + prefect-server (4200) + prefect-worker
+curl.exe -H "X-API-Key: <clé>" "http://localhost:8000/forecast?city=laayoune&date=2024-05-20"
+```
+
+Swagger : http://localhost:8000/docs. Arrêt : `make down`.
 
 ## Configuration
 

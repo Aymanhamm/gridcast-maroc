@@ -6,15 +6,16 @@ Utiliser l'interface web MLflow pour comparer les runs de backtest, lire les mé
 gouvernance des modèles » de la démo et du rapport.
 
 ## 2. Prérequis
-- `make repro` (ou le flow `retrain`) exécuté au moins une fois : la base `D:\PROJECTS\gridcast-maroc\mlflow.db` et le
-  dossier `mlruns\` existent.
-- Registre initialisé : `make register`, `make gates`, `make promote` (ou flow `retrain`).
-- Lancer l'interface (laisser la fenêtre ouverte) :
+- Docker Desktop démarré. Depuis le Sprint 4, MLflow tourne comme **serveur** dans un conteneur
+  (base SQLite et artefacts dans le volume Docker `gridcast_mlflow-data`), pour que l'API et le worker puissent
+  charger les modèles :
   ```powershell
   cd D:\PROJECTS\gridcast-maroc
-  make mlflow-ui
+  make mlflow-up
   ```
-  ✅ Tu dois voir : `Listening at: http://127.0.0.1:5000`. Ouvre cette adresse dans le navigateur.
+  ✅ Tu dois voir : `Container gridcast-mlflow-1 Started` puis `MLflow: http://localhost:5000`. Ouvre cette adresse.
+- Le flow `retrain` (ou `make repro` puis `make register gates promote`) a été exécuté au moins une fois avec ce serveur.
+- Les runs des Sprints 2-3 (base locale `mlflow.db`) restent consultables : `make mlflow-ui-archive` → `http://127.0.0.1:5001`.
 
 ## 3. Étapes
 
@@ -81,10 +82,10 @@ gouvernance des modèles » de la démo et du rapport.
 ## 6. Erreurs fréquentes et solutions
 | Erreur | Cause | Solution |
 |---|---|---|
-| Aucune expérience | UI lancée sur une autre base | Lancer depuis `D:\PROJECTS\gridcast-maroc` avec `make mlflow-ui` (`sqlite:///mlflow.db`) |
-| Artefacts introuvables | UI lancée depuis un autre dossier (`mlruns\` relatif) | Même solution : lancer depuis la racine du repo |
+| Page inaccessible | Conteneur MLflow arrêté | `make mlflow-up`, puis `docker compose ps` (état *healthy*) |
+| Aucune expérience | Aucun entraînement n'a encore été fait avec le serveur | `make retrain FORCE=1` |
 | `database is locked` | Entraînement en cours qui écrit dans `mlflow.db` | Attendre la fin du run, rafraîchir |
-| Port 5000 occupé | Une autre UI MLflow est ouverte | Fermer l'autre fenêtre, ou `... mlflow ui --port 5001` |
+| Port 5000 occupé | Une autre UI MLflow tourne en local | La fermer (Ctrl+C) puis `make mlflow-up` |
 | Pas d'onglet *Aliases* | Ancienne version de MLflow | Vérifier `mlflow --version` (≥ 2.9 ; installé : 3.x) |
 
 ## 7. Ce que tu dois savoir expliquer à la soutenance
@@ -99,4 +100,4 @@ gouvernance des modèles » de la démo et du rapport.
 5. **Pourquoi H2O n'est jamais champion ?** Il faut une JVM pour le servir ; on ne met au registre que des modèles servables.
 
 ## 8. Fichier à sauvegarder
-Aucun fichier à commiter (le registre est dans `mlflow.db`). Captures dans `docs/captures/04_mlflow/`.
+Aucun fichier à commiter (le registre est dans le volume Docker `gridcast_mlflow-data`). Captures dans `docs/captures/04_mlflow/`.
