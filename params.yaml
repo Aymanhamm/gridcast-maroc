@@ -113,3 +113,52 @@ open_meteo:
   timeout_s: 60
   retries: 3
   retry_backoff_s: 5
+
+features:
+  file: data/processed/features.parquet
+  csv_export: data/processed/features.csv   # input for Orange / KNIME (manual EDA)
+  lags_hours: [24, 168]                      # J-1 and J-7 at the same hour (>= 24 h only)
+  rolling_windows_hours: [24]
+  rolling_shift_hours: 24
+
+backtest:
+  # walk-forward, monthly: train on months 1..k, test on month k+1
+  min_train_months: 3
+  max_folds: 6            # evaluate the last N folds only (laptop time budget)
+  min_test_days: 20       # skip a test month that has fewer complete days
+
+models:
+  candidates: [naive_seasonal, ridge, flaml, h2o]
+  naive_seasonal:
+    lag_hours: 168
+  ridge:
+    alpha: 1.0
+  flaml:
+    time_budget: 30       # seconds of hyper-parameter search (first fold), then refit on other folds
+    estimator_list: [lgbm, xgboost, rf]
+    metric: mape
+    seed: 42
+  h2o:
+    enabled: true         # set false if RAM is short (the JVM needs ~2-3 GB)
+    max_mem_size: 2G
+    nthreads: 4
+    max_runtime_secs: 30  # AutoML budget (first fold), then the leader is refit on other folds
+    max_models: 10
+    exclude_algos: [DeepLearning, StackedEnsemble, GLM]
+    valid_fraction: 0.1   # last 10% of the training window ranks the models (temporal, no random CV)
+    seed: 42
+
+train:
+  predictions_file: reports/backtest_predictions.parquet
+  runs_file: reports/train_runs.json
+  models_dir: models
+
+evaluate:
+  metrics_file: reports/metrics.json
+  plots_dir: reports/plots
+  plot_days: 14           # days shown in the backtest PNG (end of the last fold)
+
+mlflow:
+  # overridable with the MLFLOW_TRACKING_URI environment variable
+  tracking_uri: sqlite:///mlflow.db
+  experiment: gridcast-backtest
