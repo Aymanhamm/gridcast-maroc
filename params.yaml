@@ -1,0 +1,76 @@
+# GridCast Maroc - central configuration.
+# Every threshold, budget, city or coordinate lives here (never hard-coded).
+
+data:
+  raw_dir: data/raw
+  interim_dir: data/interim
+  processed_dir: data/processed
+  tetouan:
+    uci_id: 849
+    raw_file: data/raw/tetouan_uci849.csv
+  morocco:
+    uci_id: 1158
+    url: https://archive.ics.uci.edu/static/public/1158/high-resolution+load+dataset+from+smart+meters+across+various+cities+in+morocco.zip
+    raw_file: data/raw/Data Morocco.xlsx
+  resample_rule: 1h
+
+# Series to forecast. Units are kept as in the source.
+# lat/lon are used to fetch Open-Meteo weather (except Tetouan: weather is in the dataset).
+series:
+  tetouan-quads:
+    city: tetouan
+    zone: quads
+    unit: kW
+    lat: 35.5785
+    lon: -5.3684
+    weather_source: dataset
+  tetouan-smir:
+    city: tetouan
+    zone: smir
+    unit: kW
+    lat: 35.5785
+    lon: -5.3684
+    weather_source: dataset
+  tetouan-boussafou:
+    city: tetouan
+    zone: boussafou
+    unit: kW
+    lat: 35.5785
+    lon: -5.3684
+    weather_source: dataset
+  laayoune:
+    city: laayoune
+    zone: main
+    unit: A
+    lat: 27.1536
+    lon: -13.2033
+    weather_source: open-meteo
+  boujdour:
+    city: boujdour
+    zone: main
+    unit: A
+    lat: 26.1258
+    lon: -14.4842
+    weather_source: open-meteo
+  foum-el-oued:
+    city: foum-el-oued
+    zone: main
+    unit: A
+    lat: 27.1881
+    lon: -13.3924
+    weather_source: open-meteo
+  marrakech:
+    city: marrakech
+    zone: main
+    unit: kW
+    lat: 31.6295
+    lon: -7.9811
+    weather_source: open-meteo
+
+open_meteo:
+  archive_url: https://archive-api.open-meteo.com/v1/archive
+  forecast_url: https://api.open-meteo.com/v1/forecast
+  hourly_vars: [temperature_2m, relative_humidity_2m, wind_speed_10m]
+  timezone: Africa/Casablanca
+  timeout_s: 60
+  retries: 3
