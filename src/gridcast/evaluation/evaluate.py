@@ -112,7 +112,7 @@ def main() -> None:
     metrics = {sid: {r.model: {m: round(float(getattr(r, m)), 4) for m in metric_names}
                      for r in g.itertuples(index=False)}
                for sid, g in overall.groupby("series_id")}
-    project_path(params["evaluate"]["metrics_file"]).write_text(json.dumps(metrics, indent=2), encoding="utf-8")
+    project_path(params["evaluate"]["metrics_file"]).write_text(json.dumps(metrics, indent=2), encoding="utf-8", newline="\n")
 
     table = overall.pivot(index="series_id", columns="model", values="mape").round(2)
     log.info("MAPE (%%) over backtest folds:\n%s", table.to_string())

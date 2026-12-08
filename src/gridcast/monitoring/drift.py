@@ -71,7 +71,7 @@ def run_drift_check(params: dict, series: list[str] | None = None, observations:
     report = {"generated_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
               "window_days": params["drift"]["window_days"], "series": results,
               "drifted": [sid for sid, r in results.items() if r["drift"]]}
-    project_path(params["drift"]["report_file"]).write_text(json.dumps(report, indent=2), encoding="utf-8")
+    project_path(params["drift"]["report_file"]).write_text(json.dumps(report, indent=2), encoding="utf-8", newline="\n")
     return report
 
 

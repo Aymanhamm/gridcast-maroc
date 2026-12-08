@@ -61,7 +61,7 @@ def register_challengers(params: dict, series: list[str] | None = None) -> dict:
         log.info("[%s] %s v%s (%s, MAPE %.2f%%) -> @%s", sid, name, mv.version, best, cands[best]["mape"],
                  reg["challenger_alias"])
     path = project_path(reg["challengers_file"])
-    path.write_text(json.dumps(out, indent=2), encoding="utf-8")
+    path.write_text(json.dumps(out, indent=2), encoding="utf-8", newline="\n")
     return out
 
 

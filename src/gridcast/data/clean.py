@@ -135,7 +135,7 @@ def main() -> None:
 
     rep = project_path(params["data"]["quality_report"])
     rep.parent.mkdir(parents=True, exist_ok=True)
-    Path(rep).write_text(json.dumps(report, indent=2), encoding="utf-8")
+    Path(rep).write_text(json.dumps(report, indent=2), encoding="utf-8", newline="\n")
     log.info("Wrote %s (%d rows), %s, %s", out, len(load), w_out, rep)
 
 

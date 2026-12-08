@@ -98,7 +98,7 @@ def run_gates(params: dict, series: list[str] | None = None) -> dict:
         "all_passed": bool(results) and all(r["passed"] for r in results.values()),
     }
     path = project_path(params["gates"]["report_file"])
-    path.write_text(json.dumps(report, indent=2), encoding="utf-8")
+    path.write_text(json.dumps(report, indent=2), encoding="utf-8", newline="\n")
     log.info("Gates: %d passed, %d failed -> %s", report["n_passed"], report["n_failed"], path)
     return report
 

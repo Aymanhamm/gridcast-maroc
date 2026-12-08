@@ -143,7 +143,7 @@ def main() -> None:
     out = project_path(params["train"]["predictions_file"])
     out.parent.mkdir(parents=True, exist_ok=True)
     pd.concat(all_preds, ignore_index=True).to_parquet(out, index=False)
-    project_path(params["train"]["runs_file"]).write_text(json.dumps(runs, indent=2), encoding="utf-8")
+    project_path(params["train"]["runs_file"]).write_text(json.dumps(runs, indent=2), encoding="utf-8", newline="\n")
     log.info("Wrote %s and run ids", out)
 
 
