@@ -27,6 +27,9 @@ def main() -> None:
     cfg = load_params()["data"]["tetouan"]
     out = project_path(cfg["raw_file"])
     out.parent.mkdir(parents=True, exist_ok=True)
+    if out.exists():
+        log.info("%s already present, skipping download", out)
+        return
     df = fetch_tetouan()
     df.to_csv(out, index=False)
     log.info("Saved %d rows x %d cols to %s", len(df), df.shape[1], out)
