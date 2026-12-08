@@ -33,3 +33,6 @@ Thumbs.db
 mobile/gridcast_app/build/
 mobile/gridcast_app/.dart_tool/
 /models
+
+# Local secrets
+.secrets/

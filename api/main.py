@@ -1,0 +1,161 @@
+"""GridCast Maroc forecasting API.
+
+GET /forecast?city=&zone=&date=   24 hourly values for `date` (D+1), with the model version  [X-API-Key]
+GET /models                       champion model of every series                              [X-API-Key]
+GET /health                       liveness
+GET /ready                        readiness: 503 until the champions are loaded from the registry
+GET /metrics                      Prometheus metrics
+Run: uvicorn api.main:app --host 0.0.0.0 --port 8000
+"""
+
+from __future__ import annotations
+
+import logging
+import os
+import threading
+import time
+from contextlib import asynccontextmanager
+from datetime import date, datetime, timezone
+
+from fastapi import Depends, FastAPI, HTTPException, Query, Request, Response
+from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import JSONResponse
+from prometheus_client import CONTENT_TYPE_LATEST, generate_latest
+from slowapi import Limiter, _rate_limit_exceeded_handler
+from slowapi.errors import RateLimitExceeded
+
+import gridcast
+from api.metrics import ApiMetrics
+from api.schemas import ForecastPoint, ForecastResponse, Health, ModelInfo, ModelsResponse, Peak, Ready, SeriesModels
+from api.security import rate_limit_key, require_api_key
+from api.settings import Settings
+from gridcast.config import load_params, project_path
+from gridcast.serving.inference import (HistoryStore, InsufficientHistory, ModelStore, UnknownSeries,
+                                        WeatherUnavailable, forecast_day, resolve_series)
+
+log = logging.getLogger("gridcast.api")
+
+
+def _model_info(lm) -> ModelInfo:
+    return ModelInfo(name=lm.name, version=lm.version, alias=lm.alias, model_type=lm.model_type,
+                     backtest_mape=lm.backtest_mape, train_end=lm.train_end)
+
+
+def create_app(settings: Settings | None = None, store: ModelStore | None = None,
+               history: HistoryStore | None = None, fetch_forecast=None) -> FastAPI:
+    settings = settings or Settings()
+    params = load_params()
+    alias = settings.model_alias or params["serving"]["model_alias"]
+    store = store or ModelStore(params=params, alias=alias)
+    history = history or HistoryStore(settings.history_path or project_path(params["serving"]["history_file"]))
+    drift_path = project_path(settings.drift_report_path or params["drift"]["report_file"])
+    metrics = ApiMetrics(params["serving"]["latency_window"])
+
+    def _load_models() -> None:
+        if settings.simulate_broken:
+            log.error("GRIDCAST_SIMULATE_BROKEN=true: models are never loaded (readiness demo)")
+            return
+        if settings.mlflow_tracking_uri:
+            os.environ["MLFLOW_TRACKING_URI"] = settings.mlflow_tracking_uri
+        elif not os.environ.get("MLFLOW_TRACKING_URI"):
+            os.environ["MLFLOW_TRACKING_URI"] = params["mlflow"]["tracking_uri"]
+        store.load_all()
+
+    @asynccontextmanager
+    async def lifespan(app: FastAPI):
+        if settings.load_models_on_startup:
+            # in a thread: /health answers at once, /ready stays 503 until the models are loaded
+            threading.Thread(target=_load_models, name="model-loader", daemon=True).start()
+        yield
+
+    app = FastAPI(title="GridCast Maroc API", version=gridcast.__version__, lifespan=lifespan,
+                  description="Prévision de la charge électrique horaire à J+1 pour 7 séries marocaines.")
+    app.state.settings, app.state.store, app.state.history, app.state.metrics = settings, store, history, metrics
+    app.state.key_hashes = settings.key_hashes()
+    if not app.state.key_hashes:
+        log.warning("No API key configured (GRIDCAST_API_KEY_HASHES): every protected call will be refused")
+
+    limiter = Limiter(key_func=rate_limit_key, storage_uri="memory://")
+    app.state.limiter = limiter
+    app.add_exception_handler(RateLimitExceeded, _rate_limit_exceeded_handler)
+    if settings.cors_list():
+        app.add_middleware(CORSMiddleware, allow_origins=settings.cors_list(), allow_methods=["GET"],
+                           allow_headers=["X-API-Key", "Content-Type"])
+
+    @app.middleware("http")
+    async def observe(request: Request, call_next):
+        start = time.perf_counter()
+        response = await call_next(request)
+        route = request.scope.get("route")
+        endpoint = getattr(route, "path", "unmatched")
+        elapsed = time.perf_counter() - start
+        metrics.requests.labels(endpoint=endpoint, status=str(response.status_code)).inc()
+        metrics.latency.labels(endpoint=endpoint).observe(elapsed)
+        if endpoint == "/forecast" and response.status_code == 200:
+            metrics.observe_forecast(elapsed)
+        return response
+
+    limit = lambda: settings.rate_limit  # noqa: E731 - read at request time
+
+    @app.get("/health", response_model=Health, tags=["ops"])
+    def health() -> Health:
+        return Health(version=gridcast.__version__)
+
+    @app.get("/ready", response_model=Ready, tags=["ops"], responses={503: {"model": Ready}})
+    def ready():
+        body = Ready(ready=store.ready, loaded=len(store.models), expected=len(params["series"]),
+                     errors=store.errors)
+        return JSONResponse(body.model_dump(), status_code=200 if store.ready else 503)
+
+    @app.get("/metrics", tags=["ops"], include_in_schema=False)
+    def prometheus_metrics() -> Response:
+        metrics.refresh(store, drift_path)
+        return Response(generate_latest(metrics.registry), media_type=CONTENT_TYPE_LATEST)
+
+    @app.get("/models", response_model=ModelsResponse, tags=["forecast"])
+    @limiter.limit(limit)
+    def models(request: Request, _key: str = Depends(require_api_key)) -> ModelsResponse:
+        rows = []
+        for sid, cfg in params["series"].items():
+            lm = store.models.get(sid)
+            rows.append(SeriesModels(series_id=sid, city=cfg["city"], zone=cfg["zone"], unit=cfg["unit"],
+                                     loaded=lm is not None, model=_model_info(lm) if lm else None,
+                                     error=store.errors.get(sid)))
+        return ModelsResponse(alias=store.alias, loaded_at=store.loaded_at, ready=store.ready, series=rows)
+
+    @app.get("/forecast", response_model=ForecastResponse, tags=["forecast"],
+             responses={401: {}, 404: {}, 422: {}, 429: {}, 503: {}})
+    @limiter.limit(limit)
+    def forecast(request: Request,
+                 city: str = Query(..., examples=["laayoune"], description="tetouan, laayoune, boujdour, "
+                                   "foum-el-oued, marrakech"),
+                 zone: str | None = Query(None, examples=["quads"], description="Tetouan: quads, smir, boussafou"),
+                 date: date = Query(..., description="Day to forecast (D+1), YYYY-MM-DD", examples=["2024-05-20"]),
+                 _key: str = Depends(require_api_key)) -> ForecastResponse:
+        try:
+            sid = resolve_series(params, city, zone)
+        except UnknownSeries as exc:
+            raise HTTPException(404, str(exc)) from exc
+        if sid not in store.models:
+            raise HTTPException(503, f"model for {sid} not loaded yet")
+        try:
+            out = forecast_day(store, history, params, sid, date, fetch_forecast)
+        except InsufficientHistory as exc:
+            raise HTTPException(422, str(exc)) from exc
+        except WeatherUnavailable as exc:
+            raise HTTPException(503, str(exc)) from exc
+        cfg, lm = params["series"][sid], store.models[sid]
+        points = [ForecastPoint(timestamp=ts, hour=ts.hour, value=round(v, 3))
+                  for ts, v in zip(out["timestamps"], out["values"])]
+        top = max(points, key=lambda p: p.value)
+        metrics.forecasts.labels(series_id=sid).inc()
+        return ForecastResponse(series_id=sid, city=cfg["city"], zone=cfg["zone"], unit=cfg["unit"], date=date,
+                                model=_model_info(lm), weather_source=out["weather_source"], forecast=points,
+                                peak=Peak(timestamp=top.timestamp, hour=top.hour, value=top.value),
+                                generated_at=datetime.now(timezone.utc))
+
+    return app
+
+
+logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s %(message)s")
+app = create_app() if os.environ.get("GRIDCAST_NO_DEFAULT_APP") != "1" else None
