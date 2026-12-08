@@ -162,8 +162,10 @@ evaluate:
   plot_days: 14           # days shown in the backtest PNG (end of the last fold)
 
 mlflow:
-  # overridable with the MLFLOW_TRACKING_URI environment variable
-  tracking_uri: sqlite:///mlflow.db
+  # MLflow server of docker-compose (`make mlflow-up`); artifacts are served over HTTP so that
+  # containers (API, worker) can load the models. Overridable with MLFLOW_TRACKING_URI.
+  # (Sprints 2-3 used sqlite:///mlflow.db, kept as an archive.)
+  tracking_uri: http://127.0.0.1:5000
   experiment: gridcast-backtest
 
 registry:
@@ -194,3 +196,10 @@ prefect:
   drift_cron: "0 6 * * *"             # daily, 06:00
   timezone: Africa/Casablanca
   retrain_deployment: retrain/retrain-weekly
+
+serving:
+  history_file: data/processed/hourly.parquet   # load + weather history (live store fed by the simulator in Sprint 6)
+  history_days: 8                                # days of history needed before the target day (J-7 lag + rolling)
+  model_alias: champion
+  require_all_models: true                       # /ready = 503 until every series' champion is loaded
+  latency_window: 500                            # last N /forecast latencies used for the p95 gauge
