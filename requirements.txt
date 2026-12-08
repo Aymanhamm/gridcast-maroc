@@ -19,3 +19,6 @@ xgboost>=2.0
 flaml[automl]>=2.3
 h2o==3.46.0.9          # 3.48+ requires an enterprise license; 3.46 is Apache-2.0
 mlflow>=2.16
+
+# Sprint 3 - orchestration
+prefect>=3.1,<4

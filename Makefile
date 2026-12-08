@@ -11,8 +11,10 @@ PY    := .venv/bin/python
 export PATH := $(CURDIR)/.venv/bin:$(PATH)
 endif
 DVC := $(PY) -m dvc
+# Rich console output (Prefect) needs UTF-8 on Windows
+export PYTHONUTF8 := 1
 
-.PHONY: help setup ingest repro push pull test clean-data
+.PHONY: help setup ingest repro push pull test register gates promote retrain drift mlflow-ui prefect-server prefect-deploy prefect-worker
 
 help:
 	@echo setup   - create .venv (Python 3.12) and install requirements
@@ -21,6 +23,13 @@ help:
 	@echo push    - push DVC-tracked data to the local remote
 	@echo pull    - pull DVC-tracked data from the local remote
 	@echo test    - run pytest
+	@echo register / gates / promote - registry steps (challenger, quality gates, promotion)
+	@echo retrain - run the Prefect retrain flow locally (FORCE=1 to force training)
+	@echo drift   - run the Prefect drift_check flow locally
+	@echo mlflow-ui      - MLflow UI on http://127.0.0.1:5000
+	@echo prefect-server - Prefect server and UI on http://127.0.0.1:4200
+	@echo prefect-deploy - create the work pool and the scheduled deployments
+	@echo prefect-worker - start a process worker for the gridcast pool
 
 setup:
 	uv venv --allow-existing --python 3.12 .venv
@@ -42,3 +51,31 @@ pull:
 
 test:
 	$(PY) -m pytest -q
+
+register:
+	$(PY) -m gridcast.registry.register
+
+gates:
+	$(PY) -m gridcast.gates.gates
+
+promote:
+	$(PY) -m gridcast.registry.promote
+
+retrain:
+	$(PY) flows/retrain.py $(if $(FORCE),--force,)
+
+drift:
+	$(PY) flows/drift_check.py
+
+mlflow-ui:
+	$(PY) -m mlflow ui --backend-store-uri sqlite:///mlflow.db --port 5000
+
+prefect-server:
+	$(PY) -m prefect server start
+
+prefect-deploy:
+	-$(PY) -m prefect work-pool create gridcast-pool --type process
+	$(PY) flows/deploy.py
+
+prefect-worker:
+	$(PY) -m prefect worker start --pool gridcast-pool

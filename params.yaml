@@ -149,6 +149,9 @@ models:
     seed: 42
 
 train:
+  # optional per-series training cutoff (exclusive), e.g. {tetouan-quads: "2017-10-01"};
+  # set by the simulator (Sprint 6) to train only on data "already arrived"
+  cutoff: {}
   predictions_file: reports/backtest_predictions.parquet
   runs_file: reports/train_runs.json
   models_dir: models
@@ -162,3 +165,32 @@ mlflow:
   # overridable with the MLFLOW_TRACKING_URI environment variable
   tracking_uri: sqlite:///mlflow.db
   experiment: gridcast-backtest
+
+registry:
+  model_name_prefix: "load-"          # registered model = load-<series_id>
+  candidate_models: [ridge, flaml]    # servable models eligible for the challenger slot
+  challenger_alias: challenger
+  champion_alias: champion
+  challengers_file: reports/registry_challengers.json
+
+gates:
+  min_gain_vs_baseline_pct: 10        # X: challenger MAPE must beat the naive J-7 baseline by >= X %
+  max_latency_p95_ms: 100             # p95 latency of one 24-hour prediction
+  latency_runs: 50
+  latency_warmup: 5
+  report_file: reports/gates_report.json
+
+drift:
+  window_days: 7                      # rolling window for the production MAPE
+  min_hours: 48                       # minimum observed hours after the champion's training end
+  mape_factor: 1.5                    # drift if rolling MAPE > max(factor x champion backtest MAPE,
+  mape_floor_pct: 5                   #                             floor) -- the floor avoids hair-triggers
+  observations_file: data/processed/features.parquet   # actuals + features (live store in Sprint 6)
+  report_file: reports/drift_report.json
+
+prefect:
+  work_pool: gridcast-pool
+  retrain_cron: "0 3 * * 1"           # weekly, Monday 03:00
+  drift_cron: "0 6 * * *"             # daily, 06:00
+  timezone: Africa/Casablanca
+  retrain_deployment: retrain/retrain-weekly
