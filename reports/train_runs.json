@@ -1,0 +1,47 @@
+{
+  "parent_run_id": "0a6e60a47f9d47339cab3c21160fbb85",
+  "runs": {
+    "tetouan-quads": {
+      "naive_seasonal": "c85899ed553444deab6def5d320f718f",
+      "ridge": "eed8c4e1888140d69a8038a1ef3b4aeb",
+      "flaml": "6eeaf5969e714dcfa9c12dd0a91ff780",
+      "h2o": "c7b1b14ce7e640a68b5406cf5ee168b7"
+    },
+    "tetouan-smir": {
+      "naive_seasonal": "7f2284e94d2d4bf7bf1db3dab7d06c93",
+      "ridge": "5551eedc4dd8431cb82bb0ba6cb0e679",
+      "flaml": "38b9bd8e2e5b4f038e262bd2bd11d7d0",
+      "h2o": "ee4d937edc094122960c9be24fa25a9b"
+    },
+    "tetouan-boussafou": {
+      "naive_seasonal": "a5d93238c2f24380826f1bb63d11e33c",
+      "ridge": "24351a69933a43349c53163332f2c829",
+      "flaml": "1b5ca63456314d36bedc49325c22ddfc",
+      "h2o": "c1a3b4b9ad8a40e08619073193ad6377"
+    },
+    "laayoune": {
+      "naive_seasonal": "a9df630fee2b46978a733dc7e8069667",
+      "ridge": "bf89d741f8934e2b85405873b7ffec73",
+      "flaml": "0c7cd31bdcf24923aebcf741c0ed828e",
+      "h2o": "0eb410f2e1bf46059547f2ee5e6c3c68"
+    },
+    "boujdour": {
+      "naive_seasonal": "c1859699887547de92fdcfba2212d42b",
+      "ridge": "2f424db2fd19462cb07405ec52554640",
+      "flaml": "fb6ef94e0031451896a399b87dc4d83d",
+      "h2o": "12fa2a5dbcb14810bf081a9e0cb15b7d"
+    },
+    "foum-el-oued": {
+      "naive_seasonal": "2d7c79e24f6a4c3da8f4ec3737271e34",
+      "ridge": "e005ffc190844662b1ca388580600570",
+      "flaml": "d6b00a3af7944c83b4195d32372a391b",
+      "h2o": "5370044a343746fe9ec900699518a89a"
+    },
+    "marrakech": {
+      "naive_seasonal": "b87f8840e4414c7b947020857b72ece8",
+      "ridge": "35c765d8342e4b2a9ffa6928d2643837",
+      "flaml": "8c75882246074059b9fe6da72c08e608",
+      "h2o": "025012c18d4e4e3cbf61721566e3acba"
+    }
+  }
+}

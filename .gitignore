@@ -32,3 +32,4 @@ Thumbs.db
 # Flutter build outputs
 mobile/gridcast_app/build/
 mobile/gridcast_app/.dart_tool/
+/models

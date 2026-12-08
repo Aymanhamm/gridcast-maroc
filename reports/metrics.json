@@ -1,0 +1,212 @@
+{
+  "boujdour": {
+    "naive_seasonal": {
+      "mape": 11.0178,
+      "rmse": 20.4918,
+      "peak_mape": 8.0384,
+      "peak_hour_shift": 2.578,
+      "gain_vs_baseline_pct": 0.0
+    },
+    "ridge": {
+      "mape": 7.2908,
+      "rmse": 13.4788,
+      "peak_mape": 5.5568,
+      "peak_hour_shift": 2.0694,
+      "gain_vs_baseline_pct": 33.8273
+    },
+    "flaml": {
+      "mape": 7.2345,
+      "rmse": 13.4094,
+      "peak_mape": 5.0638,
+      "peak_hour_shift": 1.9422,
+      "gain_vs_baseline_pct": 34.338
+    },
+    "h2o": {
+      "mape": 7.2003,
+      "rmse": 13.4133,
+      "peak_mape": 5.3571,
+      "peak_hour_shift": 2.3642,
+      "gain_vs_baseline_pct": 34.6483
+    }
+  },
+  "foum-el-oued": {
+    "naive_seasonal": {
+      "mape": 25.8004,
+      "rmse": 119.0123,
+      "peak_mape": 24.5574,
+      "peak_hour_shift": 6.0289,
+      "gain_vs_baseline_pct": 0.0
+    },
+    "ridge": {
+      "mape": 14.9421,
+      "rmse": 59.7238,
+      "peak_mape": 11.9582,
+      "peak_hour_shift": 5.4277,
+      "gain_vs_baseline_pct": 42.0857
+    },
+    "flaml": {
+      "mape": 15.7224,
+      "rmse": 63.6297,
+      "peak_mape": 13.8751,
+      "peak_hour_shift": 6.3873,
+      "gain_vs_baseline_pct": 39.0612
+    },
+    "h2o": {
+      "mape": 16.6969,
+      "rmse": 70.3619,
+      "peak_mape": 16.5943,
+      "peak_hour_shift": 6.0751,
+      "gain_vs_baseline_pct": 35.2842
+    }
+  },
+  "laayoune": {
+    "naive_seasonal": {
+      "mape": 6.3333,
+      "rmse": 55.2533,
+      "peak_mape": 5.6295,
+      "peak_hour_shift": 3.8844,
+      "gain_vs_baseline_pct": 0.0
+    },
+    "ridge": {
+      "mape": 4.5186,
+      "rmse": 40.2373,
+      "peak_mape": 3.8135,
+      "peak_hour_shift": 3.8671,
+      "gain_vs_baseline_pct": 28.6543
+    },
+    "flaml": {
+      "mape": 4.4257,
+      "rmse": 38.4424,
+      "peak_mape": 3.5898,
+      "peak_hour_shift": 3.8902,
+      "gain_vs_baseline_pct": 30.1199
+    },
+    "h2o": {
+      "mape": 4.2827,
+      "rmse": 37.4097,
+      "peak_mape": 3.2991,
+      "peak_hour_shift": 3.8497,
+      "gain_vs_baseline_pct": 32.3779
+    }
+  },
+  "marrakech": {
+    "naive_seasonal": {
+      "mape": 11.9201,
+      "rmse": 219.9012,
+      "peak_mape": 11.9194,
+      "peak_hour_shift": 2.0598,
+      "gain_vs_baseline_pct": 0.0
+    },
+    "ridge": {
+      "mape": 9.482,
+      "rmse": 157.5871,
+      "peak_mape": 7.5873,
+      "peak_hour_shift": 1.5815,
+      "gain_vs_baseline_pct": 20.4538
+    },
+    "flaml": {
+      "mape": 8.5656,
+      "rmse": 153.1091,
+      "peak_mape": 7.5196,
+      "peak_hour_shift": 1.587,
+      "gain_vs_baseline_pct": 28.1413
+    },
+    "h2o": {
+      "mape": 8.8845,
+      "rmse": 162.7234,
+      "peak_mape": 7.8948,
+      "peak_hour_shift": 1.6957,
+      "gain_vs_baseline_pct": 25.4658
+    }
+  },
+  "tetouan-boussafou": {
+    "naive_seasonal": {
+      "mape": 9.8411,
+      "rmse": 2471.9196,
+      "peak_mape": 8.6355,
+      "peak_hour_shift": 0.6066,
+      "gain_vs_baseline_pct": 0.0
+    },
+    "ridge": {
+      "mape": 5.3169,
+      "rmse": 1267.4931,
+      "peak_mape": 4.4196,
+      "peak_hour_shift": 0.5355,
+      "gain_vs_baseline_pct": 45.9731
+    },
+    "flaml": {
+      "mape": 7.2136,
+      "rmse": 2103.4832,
+      "peak_mape": 8.0028,
+      "peak_hour_shift": 0.7541,
+      "gain_vs_baseline_pct": 26.6993
+    },
+    "h2o": {
+      "mape": 6.7708,
+      "rmse": 1958.7417,
+      "peak_mape": 7.5264,
+      "peak_hour_shift": 0.7049,
+      "gain_vs_baseline_pct": 31.1986
+    }
+  },
+  "tetouan-quads": {
+    "naive_seasonal": {
+      "mape": 4.5075,
+      "rmse": 2151.8353,
+      "peak_mape": 3.3545,
+      "peak_hour_shift": 0.2951,
+      "gain_vs_baseline_pct": 0.0
+    },
+    "ridge": {
+      "mape": 4.0795,
+      "rmse": 1728.7908,
+      "peak_mape": 2.8036,
+      "peak_hour_shift": 0.3443,
+      "gain_vs_baseline_pct": 9.4961
+    },
+    "flaml": {
+      "mape": 3.899,
+      "rmse": 1808.1001,
+      "peak_mape": 4.0507,
+      "peak_hour_shift": 0.5082,
+      "gain_vs_baseline_pct": 13.4996
+    },
+    "h2o": {
+      "mape": 3.4995,
+      "rmse": 1643.6332,
+      "peak_mape": 3.2407,
+      "peak_hour_shift": 0.3388,
+      "gain_vs_baseline_pct": 22.364
+    }
+  },
+  "tetouan-smir": {
+    "naive_seasonal": {
+      "mape": 6.427,
+      "rmse": 2031.335,
+      "peak_mape": 5.4141,
+      "peak_hour_shift": 0.5574,
+      "gain_vs_baseline_pct": 0.0
+    },
+    "ridge": {
+      "mape": 5.2847,
+      "rmse": 1652.3418,
+      "peak_mape": 4.616,
+      "peak_hour_shift": 0.5301,
+      "gain_vs_baseline_pct": 17.7733
+    },
+    "flaml": {
+      "mape": 5.6042,
+      "rmse": 1813.8625,
+      "peak_mape": 6.5538,
+      "peak_hour_shift": 0.8415,
+      "gain_vs_baseline_pct": 12.8033
+    },
+    "h2o": {
+      "mape": 5.1293,
+      "rmse": 1717.9974,
+      "peak_mape": 5.7153,
+      "peak_hour_shift": 0.6284,
+      "gain_vs_baseline_pct": 20.1919
+    }
+  }
+}

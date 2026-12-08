@@ -271,3 +271,228 @@ stages:
       hash: md5
       md5: 074c26049d51415c2fe8ec17e22fe86b
       size: 1484340
+  features:
+    cmd: python -m gridcast.features.build
+    deps:
+    - path: data/processed/hourly.parquet
+      hash: md5
+      md5: 074c26049d51415c2fe8ec17e22fe86b
+      size: 1484340
+    - path: src/gridcast/features
+      hash: md5
+      md5: dbc9cb7ec71b56b1c1baf84a5ef09d40.dir
+      size: 7852
+      nfiles: 3
+    params:
+      params.yaml:
+        features:
+          file: data/processed/features.parquet
+          csv_export: data/processed/features.csv
+          lags_hours:
+          - 24
+          - 168
+          rolling_windows_hours:
+          - 24
+          rolling_shift_hours: 24
+    outs:
+    - path: data/processed/features.csv
+      hash: md5
+      md5: b8ad9926520964758e4cc7dbe1afb836
+      size: 8295368
+    - path: data/processed/features.parquet
+      hash: md5
+      md5: f1451404137d63f783e884575aca9e70
+      size: 3611616
+  train:
+    cmd: python -m gridcast.models.train
+    deps:
+    - path: data/processed/features.parquet
+      hash: md5
+      md5: f1451404137d63f783e884575aca9e70
+      size: 3611616
+    - path: src/gridcast/evaluation/backtest.py
+      hash: md5
+      md5: 4f01a2ff5aa8219882decd07d0e8f492
+      size: 1134
+    - path: src/gridcast/models
+      hash: md5
+      md5: f6e1b937691b806c760ab3b9d5ee8190.dir
+      size: 16173
+      nfiles: 4
+    params:
+      params.yaml:
+        backtest:
+          min_train_months: 3
+          max_folds: 6
+          min_test_days: 20
+        mlflow:
+          tracking_uri: sqlite:///mlflow.db
+          experiment: gridcast-backtest
+        models:
+          candidates:
+          - naive_seasonal
+          - ridge
+          - flaml
+          - h2o
+          naive_seasonal:
+            lag_hours: 168
+          ridge:
+            alpha: 1.0
+          flaml:
+            time_budget: 30
+            estimator_list:
+            - lgbm
+            - xgboost
+            - rf
+            metric: mape
+            seed: 42
+          h2o:
+            enabled: true
+            max_mem_size: 2G
+            nthreads: 4
+            max_runtime_secs: 30
+            max_models: 10
+            exclude_algos:
+            - DeepLearning
+            - StackedEnsemble
+            - GLM
+            valid_fraction: 0.1
+            seed: 42
+        series:
+          tetouan-quads:
+            city: tetouan
+            zone: quads
+            unit: kW
+            source: tetouan
+            columns:
+            - Zone 1 Power Consumption
+            lat: 35.5785
+            lon: -5.3684
+            weather_source: dataset
+          tetouan-smir:
+            city: tetouan
+            zone: smir
+            unit: kW
+            source: tetouan
+            columns:
+            - Zone 2  Power Consumption
+            lat: 35.5785
+            lon: -5.3684
+            weather_source: dataset
+          tetouan-boussafou:
+            city: tetouan
+            zone: boussafou
+            unit: kW
+            source: tetouan
+            columns:
+            - Zone 3  Power Consumption
+            lat: 35.5785
+            lon: -5.3684
+            weather_source: dataset
+          laayoune:
+            city: laayoune
+            zone: total
+            unit: A
+            source: morocco
+            sheet: Laayoune
+            columns:
+            - zone1
+            - zone2
+            - zone3
+            - zone4
+            - zone5
+            lat: 27.1536
+            lon: -13.2033
+            weather_source: open-meteo
+          boujdour:
+            city: boujdour
+            zone: total
+            unit: A
+            source: morocco
+            sheet: Boujdour
+            columns:
+            - zone1
+            - zone2
+            - zone3
+            lat: 26.1258
+            lon: -14.4842
+            weather_source: open-meteo
+          foum-el-oued:
+            city: foum-el-oued
+            zone: total
+            unit: A
+            source: morocco
+            sheet: Foum eloued
+            columns:
+            - zone1
+            - zone2
+            - zone3
+            - zone4
+            - zone5
+            - zone6
+            - zone7
+            lat: 27.1881
+            lon: -13.3924
+            weather_source: open-meteo
+          marrakech:
+            city: marrakech
+            zone: total
+            unit: kW
+            source: morocco
+            sheet: Marrakech
+            columns:
+            - zone1
+            - zone2
+            lat: 31.6295
+            lon: -7.9811
+            weather_source: open-meteo
+        train:
+          predictions_file: reports/backtest_predictions.parquet
+          runs_file: reports/train_runs.json
+          models_dir: models
+    outs:
+    - path: models
+      hash: md5
+      md5: c058b2714fc63b7b924455b75c0c8676.dir
+      size: 16998561
+      nfiles: 21
+    - path: reports/backtest_predictions.parquet
+      hash: md5
+      md5: f029e5efcd488a2918459dfc339cb311
+      size: 1766324
+    - path: reports/train_runs.json
+      hash: md5
+      md5: ecb80234056b3ead812ef6b823005969
+      size: 1787
+  evaluate:
+    cmd: python -m gridcast.evaluation.evaluate
+    deps:
+    - path: reports/backtest_predictions.parquet
+      hash: md5
+      md5: f029e5efcd488a2918459dfc339cb311
+      size: 1766324
+    - path: reports/train_runs.json
+      hash: md5
+      md5: ecb80234056b3ead812ef6b823005969
+      size: 1787
+    - path: src/gridcast/evaluation
+      hash: md5
+      md5: 14653cafe3fe69cb7e2a01db6f709958.dir
+      size: 8064
+      nfiles: 4
+    params:
+      params.yaml:
+        evaluate:
+          metrics_file: reports/metrics.json
+          plots_dir: reports/plots
+          plot_days: 14
+    outs:
+    - path: reports/metrics.json
+      hash: md5
+      md5: f246e00cffe4e352f30eabea16b9ec9e
+      size: 5047
+    - path: reports/plots
+      hash: md5
+      md5: 9657750f227afb023cbe21a750322457.dir
+      size: 1438613
+      nfiles: 8
