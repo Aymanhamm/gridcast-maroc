@@ -1,0 +1,222 @@
+{
+  "generated_at": "2026-12-08T18:36:56+00:00",
+  "thresholds": {
+    "min_gain_vs_baseline_pct": 10,
+    "max_latency_p95_ms": 100
+  },
+  "series": {
+    "tetouan-quads": {
+      "model_name": "load-tetouan-quads",
+      "challenger_version": 3,
+      "challenger_model": "flaml",
+      "champion_version": 1,
+      "checks": [
+        {
+          "name": "mape_better_than_champion",
+          "passed": false,
+          "value": 3.899,
+          "threshold": 3.899,
+          "note": ""
+        },
+        {
+          "name": "gain_vs_baseline",
+          "passed": true,
+          "value": 13.5,
+          "threshold": 10,
+          "note": ""
+        },
+        {
+          "name": "latency_p95_ms",
+          "passed": true,
+          "value": 7.32,
+          "threshold": 100,
+          "note": "p50=6.49 ms"
+        }
+      ],
+      "passed": false
+    },
+    "tetouan-smir": {
+      "model_name": "load-tetouan-smir",
+      "challenger_version": 3,
+      "challenger_model": "ridge",
+      "champion_version": 1,
+      "checks": [
+        {
+          "name": "mape_better_than_champion",
+          "passed": false,
+          "value": 5.2847,
+          "threshold": 5.2847,
+          "note": ""
+        },
+        {
+          "name": "gain_vs_baseline",
+          "passed": true,
+          "value": 17.77,
+          "threshold": 10,
+          "note": ""
+        },
+        {
+          "name": "latency_p95_ms",
+          "passed": true,
+          "value": 24.11,
+          "threshold": 100,
+          "note": "p50=21.14 ms"
+        }
+      ],
+      "passed": false
+    },
+    "tetouan-boussafou": {
+      "model_name": "load-tetouan-boussafou",
+      "challenger_version": 3,
+      "challenger_model": "ridge",
+      "champion_version": 1,
+      "checks": [
+        {
+          "name": "mape_better_than_champion",
+          "passed": false,
+          "value": 5.3169,
+          "threshold": 5.3169,
+          "note": ""
+        },
+        {
+          "name": "gain_vs_baseline",
+          "passed": true,
+          "value": 45.97,
+          "threshold": 10,
+          "note": ""
+        },
+        {
+          "name": "latency_p95_ms",
+          "passed": true,
+          "value": 26.95,
+          "threshold": 100,
+          "note": "p50=23.54 ms"
+        }
+      ],
+      "passed": false
+    },
+    "laayoune": {
+      "model_name": "load-laayoune",
+      "challenger_version": 3,
+      "challenger_model": "flaml",
+      "champion_version": 1,
+      "checks": [
+        {
+          "name": "mape_better_than_champion",
+          "passed": true,
+          "value": 4.35,
+          "threshold": 4.4257,
+          "note": ""
+        },
+        {
+          "name": "gain_vs_baseline",
+          "passed": true,
+          "value": 31.32,
+          "threshold": 10,
+          "note": ""
+        },
+        {
+          "name": "latency_p95_ms",
+          "passed": true,
+          "value": 29.78,
+          "threshold": 100,
+          "note": "p50=12.68 ms"
+        }
+      ],
+      "passed": true
+    },
+    "boujdour": {
+      "model_name": "load-boujdour",
+      "challenger_version": 3,
+      "challenger_model": "flaml",
+      "champion_version": 1,
+      "checks": [
+        {
+          "name": "mape_better_than_champion",
+          "passed": false,
+          "value": 7.2345,
+          "threshold": 7.2345,
+          "note": ""
+        },
+        {
+          "name": "gain_vs_baseline",
+          "passed": true,
+          "value": 34.34,
+          "threshold": 10,
+          "note": ""
+        },
+        {
+          "name": "latency_p95_ms",
+          "passed": true,
+          "value": 72.38,
+          "threshold": 100,
+          "note": "p50=17.95 ms"
+        }
+      ],
+      "passed": false
+    },
+    "foum-el-oued": {
+      "model_name": "load-foum-el-oued",
+      "challenger_version": 3,
+      "challenger_model": "ridge",
+      "champion_version": 1,
+      "checks": [
+        {
+          "name": "mape_better_than_champion",
+          "passed": false,
+          "value": 14.9421,
+          "threshold": 14.9421,
+          "note": ""
+        },
+        {
+          "name": "gain_vs_baseline",
+          "passed": true,
+          "value": 42.09,
+          "threshold": 10,
+          "note": ""
+        },
+        {
+          "name": "latency_p95_ms",
+          "passed": true,
+          "value": 67.22,
+          "threshold": 100,
+          "note": "p50=33.44 ms"
+        }
+      ],
+      "passed": false
+    },
+    "marrakech": {
+      "model_name": "load-marrakech",
+      "challenger_version": 3,
+      "challenger_model": "flaml",
+      "champion_version": 2,
+      "checks": [
+        {
+          "name": "mape_better_than_champion",
+          "passed": false,
+          "value": 8.7536,
+          "threshold": 8.5791,
+          "note": ""
+        },
+        {
+          "name": "gain_vs_baseline",
+          "passed": true,
+          "value": 26.56,
+          "threshold": 10,
+          "note": ""
+        },
+        {
+          "name": "latency_p95_ms",
+          "passed": true,
+          "value": 10.21,
+          "threshold": 100,
+          "note": "p50=7.76 ms"
+        }
+      ],
+      "passed": false
+    }
+  },
+  "n_passed": 1,
+  "n_failed": 6,
+  "all_passed": false
+}

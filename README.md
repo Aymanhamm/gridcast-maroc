@@ -11,7 +11,7 @@ Tétouan (zones Quads, Smir, Boussafou), Laâyoune, Boujdour, Foum El Oued et Ma
 |---|---|---|
 | 1 — Données | ingestion UCI 849 et 1158, nettoyage horaire, météo Open-Meteo, DVC | ✅ |
 | 2 — Modèles | features, baseline, Ridge, FLAML, H2O, backtesting, MLflow | ✅ |
-| 3 — Registre | Model Registry, gates, Prefect | ⏳ |
+| 3 — Registre | Model Registry, gates, Prefect | ✅ |
 | 4 — API | FastAPI, sécurité, tests, Docker | ⏳ |
 | 5 — Kubernetes | kind, rolling update, rollback | ⏳ |
 | 6 — Intégration | simulateur, Flutter, démo | ⏳ |
@@ -60,6 +60,19 @@ battent la baseline J−7 ; meilleure MAPE de 3,5 % (Tétouan Quads) à 14,9 % (
 ```powershell
 .venv\Scripts\python.exe -m dvc metrics show                                   # métriques
 .venv\Scripts\mlflow.exe ui --backend-store-uri sqlite:///mlflow.db             # http://127.0.0.1:5000
+```
+
+## Registre, quality gates et orchestration
+
+Voir [docs/registre_orchestration.md](docs/registre_orchestration.md). Un modèle par série dans le MLflow Model Registry
+(`load-<série>`, alias `champion` / `challenger`) ; promotion seulement si MAPE < champion, gain ≥ 10 % sur la baseline
+et latence p95 < 100 ms.
+
+```powershell
+make register; make gates; make promote     # étapes du registre, à la main
+make retrain FORCE=1                         # flow Prefect retrain complet, en local
+make drift                                   # flow Prefect drift_check, en local
+make prefect-server                          # UI Prefect http://127.0.0.1:4200 (puis prefect-deploy, prefect-worker)
 ```
 
 ## Configuration

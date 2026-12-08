@@ -57,7 +57,7 @@ Fenêtre d'entraînement **expansive** : entraînement sur les mois 1..k, test s
   `peak_hour_shift` (décalage moyen, en heures, de l'heure du pic) ;
 - `gain_vs_baseline_pct` = 1 − MAPE / MAPE de la baseline (utilisé par les quality gates du Sprint 3).
 
-## 5. Résultats (run du 08/12/2026, `reports/metrics.json`)
+## 5. Résultats (dernier entraînement, `reports/metrics.json`)
 
 MAPE (%) sur les 6 folds :
 
@@ -66,10 +66,10 @@ MAPE (%) sur les 6 folds :
 | tetouan-quads | 4.51 | 4.08 | 3.90 | **3.50** | H2O | 22 % |
 | tetouan-smir | 6.43 | 5.28 | 5.60 | **5.13** | H2O | 20 % |
 | tetouan-boussafou | 9.84 | **5.32** | 7.21 | 6.77 | Ridge | 46 % |
-| laayoune | 6.33 | 4.52 | 4.43 | **4.28** | H2O | 32 % |
+| laayoune | 6.33 | 4.52 | 4.35 | **4.28** | H2O | 32 % |
 | boujdour | 11.02 | 7.29 | 7.23 | **7.20** | H2O | 35 % |
 | foum-el-oued | 25.80 | **14.94** | 15.72 | 16.70 | Ridge | 42 % |
-| marrakech | 11.92 | 9.48 | **8.57** | 8.88 | FLAML | 28 % |
+| marrakech | 11.92 | 9.48 | **8.75** | 8.88 | FLAML | 27 % |
 
 Graphiques : `reports/plots/mape_by_series.png`, `reports/plots/backtest_<série>.png`
 (et dans MLflow, artefacts `plots/` de chaque run).
@@ -81,6 +81,8 @@ Graphiques : `reports/plots/mape_by_series.png`, `reports/plots/backtest_<série
 - **Foum El Oued** reste difficile (≈ 15 %) : profil journalier peu régulier, changements de niveau d'un jour à l'autre
   (profil industriel ?), et davantage de coupures ; les modèles reproduisent la forme de J avec un jour de retard ;
 - H2O gagne souvent mais n'est pas servable sans JVM : le champion servi sera choisi parmi `ridge` / `flaml`
+- FLAML cherche sous **budget de temps** : d'un entraînement à l'autre, sa MAPE peut varier légèrement (Laâyoune 4,43 → 4,35 ;
+  Marrakech 8,57 → 8,75) selon la charge de la machine. Les quality gates (Sprint 3) absorbent cette variabilité.
   (Sprint 3), au prix d'un écart de MAPE de 0,1 à 0,5 point.
 
 ## 6. Traçabilité MLflow

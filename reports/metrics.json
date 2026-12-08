@@ -75,11 +75,11 @@
       "gain_vs_baseline_pct": 28.6543
     },
     "flaml": {
-      "mape": 4.4257,
-      "rmse": 38.4424,
-      "peak_mape": 3.5898,
-      "peak_hour_shift": 3.8902,
-      "gain_vs_baseline_pct": 30.1199
+      "mape": 4.35,
+      "rmse": 38.1981,
+      "peak_mape": 3.4712,
+      "peak_hour_shift": 3.9422,
+      "gain_vs_baseline_pct": 31.3163
     },
     "h2o": {
       "mape": 4.2827,
@@ -105,11 +105,11 @@
       "gain_vs_baseline_pct": 20.4538
     },
     "flaml": {
-      "mape": 8.5656,
-      "rmse": 153.1091,
-      "peak_mape": 7.5196,
-      "peak_hour_shift": 1.587,
-      "gain_vs_baseline_pct": 28.1413
+      "mape": 8.7536,
+      "rmse": 160.1624,
+      "peak_mape": 7.9848,
+      "peak_hour_shift": 1.8533,
+      "gain_vs_baseline_pct": 26.5646
     },
     "h2o": {
       "mape": 8.8845,

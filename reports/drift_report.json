@@ -1,0 +1,63 @@
+{
+  "generated_at": "2026-12-08T18:19:24+00:00",
+  "window_days": 7,
+  "series": {
+    "tetouan-quads": {
+      "champion_version": 1,
+      "champion_model": "flaml",
+      "train_end": "2017-12-30 23:00:00",
+      "n_hours": 0,
+      "status": "insufficient_data",
+      "drift": false
+    },
+    "tetouan-smir": {
+      "champion_version": 1,
+      "champion_model": "ridge",
+      "train_end": "2017-12-30 23:00:00",
+      "n_hours": 0,
+      "status": "insufficient_data",
+      "drift": false
+    },
+    "tetouan-boussafou": {
+      "champion_version": 1,
+      "champion_model": "ridge",
+      "train_end": "2017-12-30 23:00:00",
+      "n_hours": 0,
+      "status": "insufficient_data",
+      "drift": false
+    },
+    "laayoune": {
+      "champion_version": 1,
+      "champion_model": "flaml",
+      "train_end": "2024-05-24 00:00:00",
+      "n_hours": 0,
+      "status": "insufficient_data",
+      "drift": false
+    },
+    "boujdour": {
+      "champion_version": 1,
+      "champion_model": "flaml",
+      "train_end": "2024-05-24 00:00:00",
+      "n_hours": 0,
+      "status": "insufficient_data",
+      "drift": false
+    },
+    "foum-el-oued": {
+      "champion_version": 1,
+      "champion_model": "ridge",
+      "train_end": "2024-05-24 00:00:00",
+      "n_hours": 0,
+      "status": "insufficient_data",
+      "drift": false
+    },
+    "marrakech": {
+      "champion_version": 2,
+      "champion_model": "flaml",
+      "train_end": "2024-01-09 00:00:00",
+      "n_hours": 0,
+      "status": "insufficient_data",
+      "drift": false
+    }
+  },
+  "drifted": []
+}
