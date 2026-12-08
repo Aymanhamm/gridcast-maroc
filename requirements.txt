@@ -8,3 +8,6 @@ pyyaml>=6
 ucimlrepo>=0.0.7
 dvc>=3.50
 matplotlib>=3.8
+
+# Dev / tests
+pytest>=8

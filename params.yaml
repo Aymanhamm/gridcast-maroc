@@ -3,24 +3,41 @@
 
 data:
   raw_dir: data/raw
-  interim_dir: data/interim
-  processed_dir: data/processed
   tetouan:
     uci_id: 849
     raw_file: data/raw/tetouan_uci849.csv
+    datetime_format: "%m/%d/%Y %H:%M"
+    # in-dataset weather columns -> canonical names
+    weather_columns:
+      Temperature: temperature
+      Humidity: humidity
+      Wind Speed: wind_speed
   morocco:
     uci_id: 1158
     url: https://archive.ics.uci.edu/static/public/1158/high-resolution+load+dataset+from+smart+meters+across+various+cities+in+morocco.zip
     raw_file: data/raw/Data Morocco.xlsx
+  load_hourly_file: data/interim/load_hourly.parquet
+  dataset_weather_file: data/interim/weather_dataset_hourly.parquet
+  weather_dir: data/external/weather
+  processed_file: data/processed/hourly.parquet
+  quality_report: reports/data_quality.json
+
+cleaning:
   resample_rule: 1h
+  zero_as_missing: true        # 0 A / 0 kW readings = outage or meter fault
+  max_interp_gap_hours: 3      # only gaps <= this length are interpolated
+  weather_max_interp_gap_hours: 6
 
 # Series to forecast. Units are kept as in the source.
-# lat/lon are used to fetch Open-Meteo weather (except Tetouan: weather is in the dataset).
+# Multi-zone cities are aggregated (sum of zones) into one city-level series.
+# lat/lon are used for Open-Meteo (Tetouan uses the weather shipped with the dataset).
 series:
   tetouan-quads:
     city: tetouan
     zone: quads
     unit: kW
+    source: tetouan
+    columns: ["Zone 1 Power Consumption"]
     lat: 35.5785
     lon: -5.3684
     weather_source: dataset
@@ -28,6 +45,8 @@ series:
     city: tetouan
     zone: smir
     unit: kW
+    source: tetouan
+    columns: ["Zone 2  Power Consumption"]
     lat: 35.5785
     lon: -5.3684
     weather_source: dataset
@@ -35,34 +54,48 @@ series:
     city: tetouan
     zone: boussafou
     unit: kW
+    source: tetouan
+    columns: ["Zone 3  Power Consumption"]
     lat: 35.5785
     lon: -5.3684
     weather_source: dataset
   laayoune:
     city: laayoune
-    zone: main
+    zone: total
     unit: A
+    source: morocco
+    sheet: Laayoune
+    columns: [zone1, zone2, zone3, zone4, zone5]
     lat: 27.1536
     lon: -13.2033
     weather_source: open-meteo
   boujdour:
     city: boujdour
-    zone: main
+    zone: total
     unit: A
+    source: morocco
+    sheet: Boujdour
+    columns: [zone1, zone2, zone3]
     lat: 26.1258
     lon: -14.4842
     weather_source: open-meteo
   foum-el-oued:
     city: foum-el-oued
-    zone: main
+    zone: total
     unit: A
+    source: morocco
+    sheet: Foum eloued
+    columns: [zone1, zone2, zone3, zone4, zone5, zone6, zone7]
     lat: 27.1881
     lon: -13.3924
     weather_source: open-meteo
   marrakech:
     city: marrakech
-    zone: main
+    zone: total
     unit: kW
+    source: morocco
+    sheet: Marrakech
+    columns: [zone1, zone2]
     lat: 31.6295
     lon: -7.9811
     weather_source: open-meteo
@@ -70,7 +103,13 @@ series:
 open_meteo:
   archive_url: https://archive-api.open-meteo.com/v1/archive
   forecast_url: https://api.open-meteo.com/v1/forecast
-  hourly_vars: [temperature_2m, relative_humidity_2m, wind_speed_10m]
+  # Open-Meteo variable -> canonical name
+  hourly_vars:
+    temperature_2m: temperature
+    relative_humidity_2m: humidity
+    wind_speed_10m: wind_speed
+  wind_speed_unit: ms
   timezone: Africa/Casablanca
   timeout_s: 60
   retries: 3
+  retry_backoff_s: 5
