@@ -1,0 +1,191 @@
+"""Day-ahead inference: build the 24 feature rows of a target day and predict them.
+
+The load of the target day is never read (it is unknown at forecast time): it is blanked
+before the features are computed, so only lags >= 24 h are available, exactly as in training.
+Weather of the target day: stored observations/archive when the history has them (replay of
+the historical datasets), otherwise the Open-Meteo forecast API.
+"""
+
+from __future__ import annotations
+
+import logging
+import threading
+from dataclasses import dataclass, field
+from datetime import date, datetime, timezone
+from pathlib import Path
+
+import pandas as pd
+
+from gridcast.features.build import TARGET, WEATHER, build_series_features, feature_columns
+
+log = logging.getLogger(__name__)
+
+
+class UnknownSeries(KeyError):
+    def __str__(self) -> str:  # KeyError would repr() the message
+        return str(self.args[0]) if self.args else ""
+
+
+class InsufficientHistory(ValueError):
+    pass
+
+
+class WeatherUnavailable(RuntimeError):
+    pass
+
+
+def resolve_series(params: dict, city: str, zone: str | None) -> str:
+    """Map (city, zone) to a series id; zone may be omitted for single-zone cities."""
+    city = city.strip().lower()
+    zone = zone.strip().lower() if zone else None
+    matches = [sid for sid, c in params["series"].items() if c["city"] == city]
+    if not matches:
+        raise UnknownSeries(f"unknown city '{city}'")
+    if zone is None:
+        if len(matches) == 1:
+            return matches[0]
+        zones = sorted(params["series"][s]["zone"] for s in matches)
+        raise UnknownSeries(f"city '{city}' has several zones, pass zone= one of {zones}")
+    for sid in matches:
+        if params["series"][sid]["zone"] == zone:
+            return sid
+    raise UnknownSeries(f"unknown zone '{zone}' for city '{city}'")
+
+
+class HistoryStore:
+    """Hourly load + weather history, reloaded when the parquet file changes (simulator appends)."""
+
+    def __init__(self, path: str | Path):
+        self.path = Path(path)
+        self._mtime: float | None = None
+        self._df: pd.DataFrame | None = None
+        self._lock = threading.Lock()
+
+    def frame(self) -> pd.DataFrame:
+        with self._lock:
+            mtime = self.path.stat().st_mtime
+            if self._df is None or mtime != self._mtime:
+                self._df = pd.read_parquet(self.path)
+                self._mtime = mtime
+                log.info("History loaded from %s (%d rows)", self.path, len(self._df))
+            return self._df
+
+    def series(self, sid: str) -> pd.DataFrame:
+        df = self.frame()
+        return df[df.series_id == sid].set_index("timestamp").sort_index()
+
+
+def check_history_span(hist: pd.DataFrame, target: date, params: dict) -> None:
+    """Cheap check before any weather call: the stored load must cover the days before `target`."""
+    days = int(params["serving"]["history_days"])
+    load = hist[TARGET].dropna()
+    t0 = pd.Timestamp(target)
+    if load.empty or load.index.min() > t0 - pd.to_timedelta(days, unit="D") or load.index.max() < t0 - pd.Timedelta(hours=1):
+        span = "empty" if load.empty else f"{load.index.min():%Y-%m-%d} .. {load.index.max():%Y-%m-%d %H:%M}"
+        raise InsufficientHistory(f"load history ({span}) does not cover the {days} days before {target}")
+
+
+def target_weather(hist: pd.DataFrame, target: date, lat: float, lon: float, params: dict,
+                   fetch_forecast=None) -> tuple[pd.DataFrame, str]:
+    """Weather for the 24 hours of `target` and its source."""
+    idx = pd.date_range(pd.Timestamp(target), periods=24, freq="h")
+    stored = hist.reindex(idx)[WEATHER]
+    if not stored.isna().any().any():
+        return stored, "history"
+    if fetch_forecast is None:
+        from gridcast.data.weather import fetch_forecast
+    try:
+        wf = fetch_forecast(lat, lon, target.isoformat(), target.isoformat(), params).set_index("timestamp")
+        wf = wf.reindex(idx)[WEATHER]
+    except Exception as exc:  # noqa: BLE001
+        raise WeatherUnavailable(f"no weather for {target}: {exc}") from exc
+    if wf.isna().any().any():
+        raise WeatherUnavailable(f"incomplete Open-Meteo forecast for {target}")
+    return wf, "open-meteo-forecast"
+
+
+def build_day_features(hist: pd.DataFrame, target: date, weather: pd.DataFrame, params: dict) -> pd.DataFrame:
+    """24 feature rows for `target`, using only data available at the end of the previous day."""
+    days = params["serving"]["history_days"]
+    start = pd.Timestamp(target) - pd.to_timedelta(int(days), unit="D")
+    idx = pd.date_range(start, periods=(int(days) + 1) * 24, freq="h")
+    g = hist.reindex(idx)[[TARGET, *WEATHER]].copy()
+    day = g.index >= pd.Timestamp(target)
+    g.loc[day, TARGET] = float("nan")                 # never use the actual load of the forecast day
+    g.loc[day, WEATHER] = weather.to_numpy()
+    feats = build_series_features(g, params).loc[day, feature_columns(params)]
+    missing = feats.columns[feats.isna().any()].tolist()
+    if missing:
+        raise InsufficientHistory(
+            f"not enough load history before {target} (missing: {', '.join(missing)}); "
+            f"need {days} complete days")
+    return feats
+
+
+@dataclass
+class LoadedModel:
+    series_id: str
+    model: object
+    name: str
+    version: str
+    alias: str
+    model_type: str
+    backtest_mape: float | None
+    train_end: str | None
+
+
+@dataclass
+class ModelStore:
+    """Champion models loaded from the MLflow Model Registry."""
+
+    params: dict
+    alias: str = "champion"
+    models: dict[str, LoadedModel] = field(default_factory=dict)
+    errors: dict[str, str] = field(default_factory=dict)
+    loading: bool = False
+    loaded_at: str | None = None
+
+    @property
+    def ready(self) -> bool:
+        if self.loading or self.loaded_at is None:
+            return False
+        if self.params["serving"]["require_all_models"]:
+            return set(self.models) == set(self.params["series"])
+        return bool(self.models)
+
+    def load_all(self) -> None:
+        import mlflow.pyfunc
+        from mlflow.tracking import MlflowClient
+
+        from gridcast.registry.client import model_name
+
+        self.loading = True
+        client = MlflowClient()
+        models, errors = {}, {}
+        for sid in self.params["series"]:
+            name = model_name(self.params, sid)
+            try:
+                mv = client.get_model_version_by_alias(name, self.alias)
+                model = mlflow.pyfunc.load_model(f"models:/{name}@{self.alias}")
+                mape = mv.tags.get("mape")
+                models[sid] = LoadedModel(sid, model, name, str(mv.version), self.alias, mv.tags.get("model", "?"),
+                                          float(mape) if mape else None, mv.tags.get("train_end"))
+                log.info("Loaded %s@%s (v%s)", name, self.alias, mv.version)
+            except Exception as exc:  # noqa: BLE001 - reported by /ready and /models
+                errors[sid] = f"{type(exc).__name__}: {exc}"
+                log.error("Could not load %s@%s: %s", name, self.alias, exc)
+        self.models, self.errors = models, errors
+        self.loaded_at = datetime.now(timezone.utc).isoformat(timespec="seconds")
+        self.loading = False
+
+
+def forecast_day(store: ModelStore, history: HistoryStore, params: dict, sid: str, target: date,
+                 fetch_forecast=None) -> dict:
+    lm = store.models[sid]
+    cfg = params["series"][sid]
+    hist = history.series(sid)
+    check_history_span(hist, target, params)
+    weather, source = target_weather(hist, target, cfg["lat"], cfg["lon"], params, fetch_forecast)
+    X = build_day_features(hist, target, weather, params)
+    pred = [float(v) for v in lm.model.predict(X)]
+    return {"timestamps": list(X.index), "values": pred, "weather_source": source}

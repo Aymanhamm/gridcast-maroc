@@ -316,8 +316,8 @@ stages:
       size: 1134
     - path: src/gridcast/models
       hash: md5
-      md5: 8f567731fb11bb4ec1e96a90a081b5d4.dir
-      size: 17107
+      md5: dca6b24a55fa7605564186c6533950d6.dir
+      size: 17436
       nfiles: 4
     params:
       params.yaml:
@@ -326,7 +326,7 @@ stages:
           max_folds: 6
           min_test_days: 20
         mlflow:
-          tracking_uri: sqlite:///mlflow.db
+          tracking_uri: http://127.0.0.1:5000
           experiment: gridcast-backtest
         models:
           candidates:
@@ -454,27 +454,27 @@ stages:
     outs:
     - path: models
       hash: md5
-      md5: 351fce0d100cd6b4e35915ad92cb8aa6.dir
-      size: 812589
+      md5: 38bf122d0428c2e1f4ce0777abe91635.dir
+      size: 752484
       nfiles: 21
     - path: reports/backtest_predictions.parquet
       hash: md5
-      md5: 53b973645f06a3a7fa113ed77647d812
-      size: 1766356
+      md5: 7cf2a3f125cf1d1258374b099b82f3d9
+      size: 1739734
     - path: reports/train_runs.json
       hash: md5
-      md5: 76c244e37de0f400eb4fa0001c019c39
+      md5: 6eac83f15faddff29d1d339beca7830e
       size: 3381
   evaluate:
     cmd: python -m gridcast.evaluation.evaluate
     deps:
     - path: reports/backtest_predictions.parquet
       hash: md5
-      md5: 53b973645f06a3a7fa113ed77647d812
-      size: 1766356
+      md5: 7cf2a3f125cf1d1258374b099b82f3d9
+      size: 1739734
     - path: reports/train_runs.json
       hash: md5
-      md5: 76c244e37de0f400eb4fa0001c019c39
+      md5: 6eac83f15faddff29d1d339beca7830e
       size: 3381
     - path: src/gridcast/evaluation
       hash: md5
@@ -490,10 +490,10 @@ stages:
     outs:
     - path: reports/metrics.json
       hash: md5
-      md5: 7aeda517577a4c5a920d5947e7e00996
-      size: 5046
+      md5: f64b7246252f2eb2e326710380d2255e
+      size: 5045
     - path: reports/plots
       hash: md5
-      md5: 1a9e995b3772d0793cd925b84b66cf09.dir
-      size: 1439950
+      md5: c962759d3180d1c7845052df75be0073.dir
+      size: 1441271
       nfiles: 8
