@@ -56,6 +56,15 @@ La clé de démonstration est dans `.secrets/demo_api_key.txt` (ignoré par Git)
 `prefect-worker` (crée le work pool et les deployments avec le chemin `/app`, puis démarre le worker ; le repo est monté
 sur `/app`). Les limites mémoire sont fixées pour un laptop de 16 Go.
 
+Mesures (i5 10e gén., 16 Go) : `/ready` passe à 200 environ 40 s après le démarrage de l'API (7 modèles téléchargés
+depuis le registre) ; MLflow ~370 Mo après désactivation du *job runner* GenAI (`MLFLOW_SERVER_ENABLE_JOB_EXECUTION=false`,
+sinon 8 processus huey et plus de 1 Go) ; flow `retrain` complet dans le worker : ~12 min, sans H2O ;
+latence p95 du modèle : ~7 ms.
+
+**H2O et worker Docker** : le worker n'a pas de JVM, donc un `retrain` lancé dans Docker entraîne baseline, Ridge et
+FLAML seulement, et `reports/metrics.json` n'a alors plus de colonne `h2o`. Les candidats au registre étant Ridge et FLAML,
+le registre n'est pas affecté. Pour les résultats complets du rapport (avec H2O), utiliser `make repro` en local.
+
 **Pourquoi un serveur MLflow ?** Aux Sprints 2-3, les artefacts étaient des chemins Windows (`D:\…\mlruns`) illisibles
 depuis un conteneur Linux. Avec `--serve-artifacts`, les modèles sont téléchargés par HTTP (`mlflow-artifacts:/…`) :
 l'API (Docker puis Kubernetes) les charge depuis `models:/load-<série>@champion`.
