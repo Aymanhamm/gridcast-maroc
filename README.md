@@ -10,7 +10,7 @@ Tétouan (zones Quads, Smir, Boussafou), Laâyoune, Boujdour, Foum El Oued et Ma
 | Sprint | Contenu | État |
 |---|---|---|
 | 1 — Données | ingestion UCI 849 et 1158, nettoyage horaire, météo Open-Meteo, DVC | ✅ |
-| 2 — Modèles | features, baseline, Ridge, FLAML, H2O, backtesting, MLflow | ⏳ |
+| 2 — Modèles | features, baseline, Ridge, FLAML, H2O, backtesting, MLflow | ✅ |
 | 3 — Registre | Model Registry, gates, Prefect | ⏳ |
 | 4 — API | FastAPI, sécurité, tests, Docker | ⏳ |
 | 5 — Kubernetes | kind, rolling update, rollback | ⏳ |
@@ -23,7 +23,7 @@ Prérequis : voir [docs/guide_manuel/00_installation.md](docs/guide_manuel/00_in
 ```powershell
 make setup     # .venv Python 3.12 + dépendances
 make ingest    # télécharge les données brutes (si data/raw est vide) et les ajoute à DVC
-make repro     # pipeline DVC : clean -> weather -> prepare
+make repro     # pipeline DVC : clean -> weather -> prepare -> features -> train -> evaluate (~10 min)
 make test      # tests pytest
 ```
 
@@ -47,10 +47,20 @@ Voir [docs/donnees.md](docs/donnees.md) : sources, périodes, unités, défauts 
 ## Pipeline DVC
 
 ```
-data/raw ──> clean ──> weather ──> prepare ──> (features ──> train ──> evaluate : Sprint 2)
+data/raw ──> clean ──> weather ──> prepare ──> features ──> train ──> evaluate
 ```
 
 Remote DVC local : `D:/PROJECTS/dvc-storage/gridcast-maroc` (configuré dans `.dvc/config`).
+
+## Modèles et résultats
+
+Voir [docs/modelisation.md](docs/modelisation.md). Résumé (MAPE du backtest walk-forward, 6 mois) : tous les modèles
+battent la baseline J−7 ; meilleure MAPE de 3,5 % (Tétouan Quads) à 14,9 % (Foum El Oued).
+
+```powershell
+.venv\Scripts\python.exe -m dvc metrics show                                   # métriques
+.venv\Scripts\mlflow.exe ui --backend-store-uri sqlite:///mlflow.db             # http://127.0.0.1:5000
+```
 
 ## Configuration
 
