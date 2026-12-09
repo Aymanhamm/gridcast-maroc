@@ -14,7 +14,7 @@ DVC := $(PY) -m dvc
 # Rich console output (Prefect) needs UTF-8 on Windows
 export PYTHONUTF8 := 1
 
-.PHONY: help setup ingest repro push pull test register gates promote retrain drift mlflow-up mlflow-ui mlflow-ui-archive up down logs prefect-server prefect-deploy prefect-worker
+.PHONY: help setup ingest repro push pull test register gates promote retrain drift mlflow-up mlflow-ui mlflow-ui-archive up down logs prefect-server prefect-deploy prefect-worker k8s-all k8s-status k8s-release k8s-broken k8s-rollback k8s-down load-test
 
 help:
 	@echo setup   - create .venv (Python 3.12) and install requirements
@@ -31,6 +31,8 @@ help:
 	@echo prefect-server - Prefect server and UI on http://127.0.0.1:4200
 	@echo prefect-deploy - create the work pool and the scheduled deployments
 	@echo prefect-worker - start a process worker for the gridcast pool
+	@echo k8s-all        - kind cluster + images + deploy (k8s-status, k8s-release TAG=v2, k8s-broken, k8s-rollback, k8s-down)
+	@echo load-test      - load test of the API on http://127.0.0.1:8090 (DURATION=60)
 
 setup:
 	uv venv --allow-existing --python 3.12 .venv
@@ -95,3 +97,25 @@ prefect-deploy:
 
 prefect-worker:
 	$(PY) -m prefect worker start --pool gridcast-pool
+
+# --- Kubernetes (kind) - Sprint 5, see docs/guide_manuel/09_demo_kubernetes.md
+k8s-all:
+	$(PY) scripts/k8s.py all
+
+k8s-status:
+	$(PY) scripts/k8s.py status
+
+k8s-release:
+	$(PY) scripts/k8s.py release $(if $(TAG),$(TAG),v2)
+
+k8s-broken:
+	$(PY) scripts/k8s.py broken
+
+k8s-rollback:
+	$(PY) scripts/k8s.py rollback
+
+k8s-down:
+	$(PY) scripts/k8s.py down
+
+load-test:
+	$(PY) scripts/load_test.py $(if $(DURATION),--duration $(DURATION),)

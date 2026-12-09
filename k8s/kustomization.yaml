@@ -1,0 +1,9 @@
+# kubectl apply -k k8s/     (the Secret is created separately from .env: python scripts/k8s.py secret)
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources:
+  - namespace.yaml
+  - configmap.yaml
+  - mlflow-service.yaml
+  - deployment.yaml
+  - service.yaml

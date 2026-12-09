@@ -203,3 +203,26 @@ serving:
   model_alias: champion
   require_all_models: true                       # /ready = 503 until every series' champion is loaded
   latency_window: 500                            # last N /forecast latencies used for the p95 gauge
+
+kubernetes:                       # Sprint 5 - scripts/k8s.py and scripts/load_test.py
+  cluster: gridcast               # kind cluster (k8s/kind-config.yaml)
+  kind_config: k8s/kind-config.yaml
+  namespace: gridcast
+  deployment: gridcast-api
+  container: api
+  image: gridcast/api
+  tags: [v1, v2, broken]          # v2 = same code, new release tag; broken = readiness never OK (rollback demo)
+  base_url: http://127.0.0.1:8090 # NodePort 30080 mapped by kind (port 8080 is often taken on Windows)
+  rollout_timeout_s: 240
+  broken_timeout_s: 75            # how long to watch the broken release before rolling back
+  api_secret: gridcast-api-keys
+
+load_test:
+  duration_s: 60
+  concurrency: 4
+  timeout_s: 5
+  requests:                       # round-robin over these forecast queries
+    - {city: laayoune, date: "2024-05-20"}
+    - {city: tetouan, zone: quads, date: "2017-11-20"}
+    - {city: marrakech, date: "2023-12-15"}
+    - {city: boujdour, date: "2024-05-20"}

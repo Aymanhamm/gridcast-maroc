@@ -1,0 +1,71 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: gridcast-api
+  namespace: gridcast
+  labels: {app: gridcast-api}
+  annotations:
+    kubernetes.io/change-cause: "initial release gridcast/api:v1"
+spec:
+  replicas: 2
+  revisionHistoryLimit: 5
+  minReadySeconds: 5
+  progressDeadlineSeconds: 180          # a release that never becomes ready is reported as failed after 3 min
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxUnavailable: 0                 # never fewer than 2 ready pods
+      maxSurge: 1                       # one extra pod during the update
+  selector:
+    matchLabels: {app: gridcast-api}
+  template:
+    metadata:
+      labels: {app: gridcast-api}
+      annotations:
+        prometheus.io/scrape: "true"
+        prometheus.io/port: "8000"
+        prometheus.io/path: "/metrics"
+    spec:
+      terminationGracePeriodSeconds: 30
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 10001
+        seccompProfile: {type: RuntimeDefault}
+      containers:
+        - name: api
+          image: gridcast/api:v1
+          imagePullPolicy: IfNotPresent  # images are loaded into kind (kind load docker-image), never pulled
+          ports:
+            - {name: http, containerPort: 8000}
+          envFrom:
+            - configMapRef: {name: gridcast-api-config}
+            - secretRef: {name: gridcast-api-keys}
+          resources:                    # measured: ~280 MiB with the 7 champions loaded
+            requests: {cpu: 250m, memory: 384Mi}
+            limits: {cpu: "1", memory: 768Mi}
+          startupProbe:                 # process up (model download runs in the background)
+            httpGet: {path: /health, port: http}
+            periodSeconds: 5
+            failureThreshold: 12
+          readinessProbe:               # 503 until every champion is loaded from the registry
+            httpGet: {path: /ready, port: http}
+            periodSeconds: 5
+            timeoutSeconds: 3
+            failureThreshold: 2
+          livenessProbe:
+            httpGet: {path: /health, port: http}
+            periodSeconds: 15
+            timeoutSeconds: 3
+            failureThreshold: 3
+          lifecycle:
+            preStop:                    # let the Service remove the endpoint before uvicorn stops (no dropped requests)
+              exec: {command: ["sleep", "5"]}
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities: {drop: ["ALL"]}
+          volumeMounts:
+            - {name: tmp, mountPath: /tmp}   # MLflow downloads model artifacts here
+      volumes:
+        - name: tmp
+          emptyDir: {sizeLimit: 512Mi}

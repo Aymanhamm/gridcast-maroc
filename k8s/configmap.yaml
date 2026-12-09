@@ -1,0 +1,13 @@
+# Non-secret API settings (read by api/settings.py, prefix GRIDCAST_)
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: gridcast-api-config
+  namespace: gridcast
+data:
+  GRIDCAST_MLFLOW_TRACKING_URI: "http://mlflow:5000"   # ExternalName Service -> MLflow server of docker-compose
+  GRIDCAST_MODEL_ALIAS: "champion"
+  # per key and per pod; higher than docker-compose (60/minute) so that scripts/load_test.py is not throttled
+  GRIDCAST_RATE_LIMIT: "600/minute"
+  GRIDCAST_CORS_ORIGINS: "http://localhost:1880,http://127.0.0.1:1880"
+  HOME: "/tmp"                                          # root filesystem is read-only

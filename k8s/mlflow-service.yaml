@@ -1,0 +1,13 @@
+# MLflow (registry + artifacts) stays in docker-compose; pods reach it as http://mlflow:5000.
+# On Docker Desktop, host.docker.internal resolves from the kind node to the host, where port 5000 is published.
+apiVersion: v1
+kind: Service
+metadata:
+  name: mlflow
+  namespace: gridcast
+spec:
+  type: ExternalName
+  externalName: host.docker.internal
+  ports:
+    - name: http
+      port: 5000

@@ -1,0 +1,26 @@
+# NodePort 30080, mapped to http://localhost:8090 by k8s/kind-config.yaml
+apiVersion: v1
+kind: Service
+metadata:
+  name: gridcast-api
+  namespace: gridcast
+  labels: {app: gridcast-api}
+spec:
+  type: NodePort
+  selector: {app: gridcast-api}
+  ports:
+    - name: http
+      port: 80
+      targetPort: http
+      nodePort: 30080
+---
+# at most one pod down at a time during voluntary disruptions (node drain)
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: gridcast-api
+  namespace: gridcast
+spec:
+  minAvailable: 1
+  selector:
+    matchLabels: {app: gridcast-api}
