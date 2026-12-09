@@ -21,6 +21,8 @@ class Settings(BaseSettings):
     load_models_on_startup: bool = True
     # demo of a broken release (Sprint 5): the pod never becomes ready
     simulate_broken: bool = False
+    # image tag baked at build time (docker build --build-arg IMAGE_TAG=v2), returned in /health and X-Gridcast-Image
+    image_tag: str = "dev"
 
     def key_hashes(self) -> dict[str, str]:
         """sha256 hex -> key name."""

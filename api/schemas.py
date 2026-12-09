@@ -59,6 +59,8 @@ class ModelsResponse(BaseModel):
 class Health(BaseModel):
     status: str = "ok"
     version: str
+    image: str = "dev"
+    pod: str = ""
 
 
 class Ready(BaseModel):

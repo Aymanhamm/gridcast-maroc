@@ -64,6 +64,14 @@ def test_health_is_public(params, history):
     assert r.status_code == 200 and r.json()["status"] == "ok"
 
 
+def test_release_tag_and_pod_are_exposed(params, history):
+    client = make_client(params, history, image_tag="v2")
+    body = client.get("/health").json()
+    assert body["image"] == "v2" and body["pod"]
+    r = client.get("/models", headers={"X-API-Key": KEY})
+    assert r.headers["X-Gridcast-Image"] == "v2" and r.headers["X-Served-By"] == body["pod"]
+
+
 def test_ready_is_503_until_models_are_loaded(params, history):
     empty = ModelStore(params=params, alias="champion")
     client = make_client(params, history, store=empty)
@@ -159,3 +167,33 @@ def test_cors_restricted_to_configured_origins(params, history):
     assert ok.headers.get("access-control-allow-origin") == "http://localhost:3000"
     bad = client.get("/health", headers={"Origin": "http://evil.example"})
     assert "access-control-allow-origin" not in bad.headers
+
+
+def test_history_series_cache_is_refreshed_when_the_file_changes(history):
+    first = history.series("laayoune")
+    assert history.series("laayoune") is first            # cached between requests
+    df = history.frame().copy()
+    df.loc[df.series_id == "laayoune", "load"] += 1.0
+    df.to_parquet(history.path)
+    os.utime(history.path, (1, 2_000_000_000))            # force a new mtime even on coarse clocks
+    again = history.series("laayoune")
+    assert again is not first and float(again["load"].iloc[0]) == float(first["load"].iloc[0]) + 1.0
+
+
+def test_ready_waits_for_the_warm_up_forecasts(params, history):
+    import time
+    store = loaded_store(params)
+    calls = []
+    store.load_all = lambda: calls.append("load")          # models already "loaded", no MLflow
+    app = create_app(Settings(api_key_hashes=f"tests:{hash_key(KEY)}", load_models_on_startup=True,
+                              mlflow_tracking_uri="http://unused"), store=store, history=history,
+                     fetch_forecast=lambda *a, **k: calls.append("open-meteo"))
+    with TestClient(app) as client:
+        for _ in range(100):
+            if client.get("/ready").status_code == 200:
+                break
+            time.sleep(0.05)
+        assert client.get("/ready").status_code == 200
+        assert calls == ["load"]                            # warm-up used stored weather only (no Open-Meteo)
+        # warm-up forecasts are not counted as served forecasts
+        assert "gridcast_forecasts_total{" not in client.get("/metrics").text

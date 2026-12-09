@@ -12,11 +12,13 @@ from __future__ import annotations
 
 import logging
 import os
+import socket
 import threading
 import time
 from contextlib import asynccontextmanager
 from datetime import date, datetime, timezone
 
+import pandas as pd
 from fastapi import Depends, FastAPI, HTTPException, Query, Request, Response
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
@@ -60,6 +62,32 @@ def create_app(settings: Settings | None = None, store: ModelStore | None = None
         elif not os.environ.get("MLFLOW_TRACKING_URI"):
             os.environ["MLFLOW_TRACKING_URI"] = params["mlflow"]["tracking_uri"]
         store.load_all()
+        _warm_up()
+
+    warmed = threading.Event()   # /ready also waits for the warm-up
+    if not settings.load_models_on_startup:
+        warmed.set()
+
+    def _warm_up() -> None:
+        """One forecast per series on the last stored day (no network): the first requests of a new pod
+        took 1-5 s (parquet read, first predict). /ready turns 200 only after this, so during a rolling update
+        the Service sends traffic to warm pods only."""
+        t0 = time.perf_counter()
+        for sid in store.models:
+            try:
+                # last complete stored day (the last timestamp may be a lone 00:00); never any network call
+                last = history.series(sid)["load"].dropna().index.max() - pd.Timedelta(hours=23)
+                forecast_day(store, history, params, sid, last.date(), _no_network)
+            except Exception as exc:  # noqa: BLE001 - a series without stored weather is fine
+                log.warning("warm-up %s: %s", sid, exc)
+        warmed.set()
+        log.info("Warm-up done in %.1f s", time.perf_counter() - t0)
+
+    def _no_network(*_a, **_k):
+        raise RuntimeError("warm-up uses stored weather only")
+
+    def is_ready() -> bool:
+        return store.ready and warmed.is_set()
 
     @asynccontextmanager
     async def lifespan(app: FastAPI):
@@ -82,6 +110,8 @@ def create_app(settings: Settings | None = None, store: ModelStore | None = None
         app.add_middleware(CORSMiddleware, allow_origins=settings.cors_list(), allow_methods=["GET"],
                            allow_headers=["X-API-Key", "Content-Type"])
 
+    hostname = socket.gethostname()   # pod name in Kubernetes
+
     @app.middleware("http")
     async def observe(request: Request, call_next):
         start = time.perf_counter()
@@ -93,19 +123,21 @@ def create_app(settings: Settings | None = None, store: ModelStore | None = None
         metrics.latency.labels(endpoint=endpoint).observe(elapsed)
         if endpoint == "/forecast" and response.status_code == 200:
             metrics.observe_forecast(elapsed)
+        response.headers["X-Gridcast-Image"] = settings.image_tag   # which release answered (rolling update demo)
+        response.headers["X-Served-By"] = hostname
         return response
 
     limit = lambda: settings.rate_limit  # noqa: E731 - read at request time
 
     @app.get("/health", response_model=Health, tags=["ops"])
     def health() -> Health:
-        return Health(version=gridcast.__version__)
+        return Health(version=gridcast.__version__, image=settings.image_tag, pod=hostname)
 
     @app.get("/ready", response_model=Ready, tags=["ops"], responses={503: {"model": Ready}})
     def ready():
-        body = Ready(ready=store.ready, loaded=len(store.models), expected=len(params["series"]),
+        body = Ready(ready=is_ready(), loaded=len(store.models), expected=len(params["series"]),
                      errors=store.errors)
-        return JSONResponse(body.model_dump(), status_code=200 if store.ready else 503)
+        return JSONResponse(body.model_dump(), status_code=200 if is_ready() else 503)
 
     @app.get("/metrics", tags=["ops"], include_in_schema=False)
     def prometheus_metrics() -> Response:
@@ -121,7 +153,7 @@ def create_app(settings: Settings | None = None, store: ModelStore | None = None
             rows.append(SeriesModels(series_id=sid, city=cfg["city"], zone=cfg["zone"], unit=cfg["unit"],
                                      loaded=lm is not None, model=_model_info(lm) if lm else None,
                                      error=store.errors.get(sid)))
-        return ModelsResponse(alias=store.alias, loaded_at=store.loaded_at, ready=store.ready, series=rows)
+        return ModelsResponse(alias=store.alias, loaded_at=store.loaded_at, ready=is_ready(), series=rows)
 
     @app.get("/forecast", response_model=ForecastResponse, tags=["forecast"],
              responses={401: {}, 404: {}, 422: {}, 429: {}, 503: {}})

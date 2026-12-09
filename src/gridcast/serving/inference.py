@@ -59,20 +59,29 @@ class HistoryStore:
         self.path = Path(path)
         self._mtime: float | None = None
         self._df: pd.DataFrame | None = None
+        self._series: dict[str, pd.DataFrame] = {}     # per-series frames, cleared when the file changes
         self._lock = threading.Lock()
+
+    def _refresh(self) -> pd.DataFrame:  # caller holds the lock
+        mtime = self.path.stat().st_mtime
+        if self._df is None or mtime != self._mtime:
+            self._df = pd.read_parquet(self.path)
+            self._series = {}
+            self._mtime = mtime
+            log.info("History loaded from %s (%d rows)", self.path, len(self._df))
+        return self._df
 
     def frame(self) -> pd.DataFrame:
         with self._lock:
-            mtime = self.path.stat().st_mtime
-            if self._df is None or mtime != self._mtime:
-                self._df = pd.read_parquet(self.path)
-                self._mtime = mtime
-                log.info("History loaded from %s (%d rows)", self.path, len(self._df))
-            return self._df
+            return self._refresh()
 
     def series(self, sid: str) -> pd.DataFrame:
-        df = self.frame()
-        return df[df.series_id == sid].set_index("timestamp").sort_index()
+        """One series indexed by timestamp, cached until the file changes (callers must not modify it)."""
+        with self._lock:
+            df = self._refresh()
+            if sid not in self._series:
+                self._series[sid] = df[df.series_id == sid].set_index("timestamp").sort_index()
+            return self._series[sid]
 
 
 def check_history_span(hist: pd.DataFrame, target: date, params: dict) -> None:

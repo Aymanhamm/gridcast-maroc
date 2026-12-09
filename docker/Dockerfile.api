@@ -29,6 +29,12 @@ COPY data/processed/hourly.parquet ./data/processed/hourly.parquet
 RUN useradd --create-home --uid 10001 gridcast && mkdir -p /app/reports && chown -R gridcast /app
 USER gridcast
 
+# release tag shown in /health and the X-Gridcast-Image header; SIMULATE_BROKEN=true builds the
+# api:broken demo image (models never load -> readiness stays 503 -> Kubernetes keeps the old pods)
+ARG IMAGE_TAG=dev
+ARG SIMULATE_BROKEN=false
+ENV GRIDCAST_IMAGE_TAG=${IMAGE_TAG} GRIDCAST_SIMULATE_BROKEN=${SIMULATE_BROKEN}
+
 EXPOSE 8000
 HEALTHCHECK --interval=15s --timeout=3s --start-period=20s --retries=3 \
     CMD python -c "import urllib.request,sys; sys.exit(0 if urllib.request.urlopen('http://127.0.0.1:8000/health', timeout=2).status == 200 else 1)"
