@@ -13,7 +13,7 @@ Tétouan (zones Quads, Smir, Boussafou), Laâyoune, Boujdour, Foum El Oued et Ma
 | 2 — Modèles | features, baseline, Ridge, FLAML, H2O, backtesting, MLflow | ✅ |
 | 3 — Registre | Model Registry, gates, Prefect | ✅ |
 | 4 — API | FastAPI, sécurité, tests, Docker | ✅ |
-| 5 — Kubernetes | kind, rolling update, rollback | ⏳ |
+| 5 — Kubernetes | kind, rolling update, rollback | ✅ |
 | 6 — Intégration | simulateur, Flutter, démo | ⏳ |
 
 ## Démarrage rapide (Windows, PowerShell)
@@ -90,6 +90,21 @@ curl.exe -H "X-API-Key: <clé>" "http://localhost:8000/forecast?city=laayoune&da
 ```
 
 Swagger : http://localhost:8000/docs. Arrêt : `make down`.
+
+## Kubernetes (kind)
+
+Voir [docs/kubernetes.md](docs/kubernetes.md) et le [guide 09](docs/guide_manuel/09_demo_kubernetes.md). L'API tourne en
+2 réplicas (rolling update `maxUnavailable 0` / `maxSurge 1`, probes `/health` et `/ready`) et charge les champions depuis
+le serveur MLflow de docker-compose.
+
+```powershell
+make mlflow-up                               # registre MLflow (les pods y chargent les champions)
+make k8s-all                                 # cluster kind + images v1/v2/broken + déploiement -> http://127.0.0.1:8090
+make load-test DURATION=300                  # dans une 2e fenêtre : test de charge (0 erreur attendue)
+make k8s-release TAG=v2                      # rolling update sans coupure
+make k8s-broken                              # release cassée bloquée par la readiness, puis rollback automatique
+make k8s-down                                # suppression du cluster
+```
 
 ## Configuration
 

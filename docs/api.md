@@ -6,8 +6,8 @@
 |---|---|---|
 | `GET /forecast?city=&zone=&date=` | `X-API-Key` | 24 valeurs horaires du jour `date` (J+1), version du modèle, pic, source météo |
 | `GET /models` | `X-API-Key` | champion chargé pour chaque série (nom, version, type, MAPE de backtest, `train_end`) |
-| `GET /health` | — | *liveness* : le processus répond |
-| `GET /ready` | — | *readiness* : **503** tant que les champions ne sont pas chargés depuis le registre, puis 200 |
+| `GET /health` | — | *liveness* : le processus répond ; renvoie aussi le tag de l’image et le nom du pod |
+| `GET /ready` | — | *readiness* : **503** tant que les champions ne sont pas chargés depuis le registre et préchauffés, puis 200 |
 | `GET /metrics` | — | format Prometheus |
 | `GET /docs` | — | Swagger UI (bouton **Authorize** pour saisir la clé) |
 

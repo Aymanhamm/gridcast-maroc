@@ -1,0 +1,28 @@
+{
+  "url": "http://127.0.0.1:8090",
+  "started_at": "2026-12-09T00:19:31+00:00",
+  "duration_s": 200.2,
+  "concurrency": 4,
+  "requests": 2067,
+  "throughput_rps": 10.3,
+  "status": {
+    "200": 2067
+  },
+  "errors": 0,
+  "error_pct": 0.0,
+  "latency_ms": {
+    "p50": 348.6,
+    "p95": 702.7,
+    "p99": 891.3,
+    "max": 1416.9
+  },
+  "by_release": {
+    "v1": 1735,
+    "v2": 332
+  },
+  "by_pod": {
+    "gridcast-api-54c88bbb8b-8s7jw": 1032,
+    "gridcast-api-54c88bbb8b-m7j7k": 703,
+    "gridcast-api-7cbb7c6967-k9wl9": 332
+  }
+}
