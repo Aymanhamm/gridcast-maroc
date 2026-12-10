@@ -1,26 +1,26 @@
 {
   "url": "http://127.0.0.1:8090",
-  "started_at": "2026-12-09T00:23:57+00:00",
-  "duration_s": 300.4,
+  "started_at": "2026-12-10T18:33:41+00:00",
+  "duration_s": 240.3,
   "concurrency": 4,
-  "requests": 2984,
-  "throughput_rps": 9.9,
+  "requests": 3946,
+  "throughput_rps": 16.4,
   "status": {
-    "200": 2984
+    "200": 3946
   },
   "errors": 0,
   "error_pct": 0.0,
   "latency_ms": {
-    "p50": 323.0,
-    "p95": 1010.9,
-    "p99": 1467.4,
-    "max": 4948.6
+    "p50": 166.1,
+    "p95": 547.9,
+    "p99": 735.3,
+    "max": 1380.1
   },
   "by_release": {
-    "v2": 2984
+    "v2": 3946
   },
   "by_pod": {
-    "gridcast-api-7cbb7c6967-k9wl9": 1562,
-    "gridcast-api-7cbb7c6967-92lnq": 1422
+    "gridcast-api-64cb7bc88-ps8wn": 2139,
+    "gridcast-api-64cb7bc88-wn8zq": 1807
   }
 }

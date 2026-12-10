@@ -15,6 +15,7 @@ import os
 import socket
 import threading
 import time
+from pathlib import Path
 from contextlib import asynccontextmanager
 from datetime import date, datetime, timezone
 
@@ -33,7 +34,8 @@ from api.security import rate_limit_key, require_api_key
 from api.settings import Settings
 from gridcast.config import load_params, project_path
 from gridcast.serving.inference import (HistoryStore, InsufficientHistory, ModelStore, UnknownSeries,
-                                        WeatherUnavailable, forecast_day, resolve_series)
+                                        WeatherUnavailable, forecast_day, next_day,
+                                        resolve_series)
 
 log = logging.getLogger("gridcast.api")
 
@@ -49,7 +51,8 @@ def create_app(settings: Settings | None = None, store: ModelStore | None = None
     params = load_params()
     alias = settings.model_alias or params["serving"]["model_alias"]
     store = store or ModelStore(params=params, alias=alias)
-    history = history or HistoryStore(settings.history_path or project_path(params["serving"]["history_file"]))
+    history = history or HistoryStore(settings.history_path or project_path(params["serving"]["history_file"]),
+                                      project_path(params["serving"]["history_fallback"]))
     drift_path = project_path(settings.drift_report_path or params["drift"]["report_file"])
     metrics = ApiMetrics(params["serving"]["latency_window"])
 
@@ -111,6 +114,7 @@ def create_app(settings: Settings | None = None, store: ModelStore | None = None
                            allow_headers=["X-API-Key", "Content-Type"])
 
     hostname = socket.gethostname()   # pod name in Kubernetes
+    drain_file = Path(settings.drain_file)
 
     @app.middleware("http")
     async def observe(request: Request, call_next):
@@ -125,6 +129,10 @@ def create_app(settings: Settings | None = None, store: ModelStore | None = None
             metrics.observe_forecast(elapsed)
         response.headers["X-Gridcast-Image"] = settings.image_tag   # which release answered (rolling update demo)
         response.headers["X-Served-By"] = hostname
+        if drain_file.exists():
+            # pod stopping (Kubernetes preStop): close keep-alive connections after this response, so clients
+            # reconnect to another pod instead of reusing a connection the server is about to close
+            response.headers["Connection"] = "close"
         return response
 
     limit = lambda: settings.rate_limit  # noqa: E731 - read at request time
@@ -162,7 +170,8 @@ def create_app(settings: Settings | None = None, store: ModelStore | None = None
                  city: str = Query(..., examples=["laayoune"], description="tetouan, laayoune, boujdour, "
                                    "foum-el-oued, marrakech"),
                  zone: str | None = Query(None, examples=["quads"], description="Tetouan: quads, smir, boussafou"),
-                 date: date = Query(..., description="Day to forecast (D+1), YYYY-MM-DD", examples=["2024-05-20"]),
+                 date: date | None = Query(None, description="Day to forecast, YYYY-MM-DD. Default: the day after "
+                                           "the last observed load (D+1)", examples=["2024-05-20"]),
                  _key: str = Depends(require_api_key)) -> ForecastResponse:
         try:
             sid = resolve_series(params, city, zone)
@@ -170,6 +179,8 @@ def create_app(settings: Settings | None = None, store: ModelStore | None = None
             raise HTTPException(404, str(exc)) from exc
         if sid not in store.models:
             raise HTTPException(503, f"model for {sid} not loaded yet")
+        if date is None:
+            date = next_day(history.series(sid))
         try:
             out = forecast_day(store, history, params, sid, date, fetch_forecast)
         except InsufficientHistory as exc:

@@ -62,7 +62,11 @@ def check_series(params: dict, client, sid: str, obs: pd.DataFrame) -> dict:
 def run_drift_check(params: dict, series: list[str] | None = None, observations: pd.DataFrame | None = None) -> dict:
     client = get_client(params)
     if observations is None:
-        observations = pd.read_parquet(project_path(params["drift"]["observations_file"]))
+        path = project_path(params["drift"]["observations_file"])
+        if not path.exists():  # no simulation running: offline features
+            path = project_path(params["drift"]["observations_fallback"])
+        log.info("Observations: %s", path)
+        observations = pd.read_parquet(path)
     results = {sid: check_series(params, client, sid, observations) for sid in series or list(params["series"])}
     for sid, r in results.items():
         log.info("[%s] %s%s", sid, r["status"],

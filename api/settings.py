@@ -23,6 +23,8 @@ class Settings(BaseSettings):
     simulate_broken: bool = False
     # image tag baked at build time (docker build --build-arg IMAGE_TAG=v2), returned in /health and X-Gridcast-Image
     image_tag: str = "dev"
+    # created by the Kubernetes preStop hook: responses then carry `Connection: close` (graceful drain)
+    drain_file: str = "/tmp/gridcast-draining"
 
     def key_hashes(self) -> dict[str, str]:
         """sha256 hex -> key name."""

@@ -24,6 +24,7 @@ services:
     volumes:
       # live load history and drift report (written by the simulator / drift_check)
       - ./data/processed/hourly.parquet:/app/data/processed/hourly.parquet:ro
+      - ./data/live:/app/data/live:ro          # simulator live store (directory: atomic replaces stay visible)
       - ./reports:/app/reports:ro
     depends_on:
       mlflow: { condition: service_healthy }

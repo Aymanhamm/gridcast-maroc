@@ -197,3 +197,32 @@ def test_ready_waits_for_the_warm_up_forecasts(params, history):
         assert calls == ["load"]                            # warm-up used stored weather only (no Open-Meteo)
         # warm-up forecasts are not counted as served forecasts
         assert "gridcast_forecasts_total{" not in client.get("/metrics").text
+
+
+def test_forecast_date_defaults_to_the_day_after_the_last_observed_load(params, history, tmp_path):
+    # simulator layout: the last day carries the weather forecast but no load yet
+    df = history.frame().copy()
+    df.loc[df.timestamp >= pd.Timestamp("2023-01-31"), "load"] = np.nan
+    path = tmp_path / "live.parquet"
+    df.to_parquet(path, index=False)
+    r = make_client(params, HistoryStore(path)).get("/forecast", params={"city": "laayoune"},
+                                                    headers={"X-API-Key": KEY})
+    assert r.status_code == 200 and r.json()["date"] == "2023-01-31" and r.json()["weather_source"] == "history"
+
+
+def test_history_store_falls_back_then_follows_the_live_file(history, tmp_path):
+    live = tmp_path / "live" / "hourly.parquet"
+    store = HistoryStore(live, history.path)
+    assert store.series("laayoune").index.max() == pd.Timestamp("2023-01-31 23:00")   # fallback
+    live.parent.mkdir()
+    history.frame()[lambda d: d.timestamp < "2023-01-20"].to_parquet(live, index=False)
+    assert store.series("laayoune").index.max() == pd.Timestamp("2023-01-19 23:00")   # live store, no restart
+
+
+def test_draining_pod_closes_keep_alive_connections(params, history, tmp_path):
+    drain = tmp_path / "draining"
+    client = make_client(params, history, drain_file=str(drain))
+    assert client.get("/health").headers.get("connection") != "close"
+    drain.touch()                                          # Kubernetes preStop hook
+    r = client.get("/models", headers={"X-API-Key": KEY})
+    assert r.status_code == 200 and r.headers["connection"] == "close"

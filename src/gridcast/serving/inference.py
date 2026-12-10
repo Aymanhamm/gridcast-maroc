@@ -53,22 +53,28 @@ def resolve_series(params: dict, city: str, zone: str | None) -> str:
 
 
 class HistoryStore:
-    """Hourly load + weather history, reloaded when the parquet file changes (simulator appends)."""
+    """Hourly load + weather history, reloaded when the parquet file changes (simulator appends).
 
-    def __init__(self, path: str | Path):
-        self.path = Path(path)
-        self._mtime: float | None = None
+    `path` may be followed by fallbacks: the first existing file is used, re-checked at every access, so the
+    API switches to the live store as soon as the simulator creates it (and back when it is reset).
+    """
+
+    def __init__(self, path: str | Path, *fallbacks: str | Path):
+        self.paths = [Path(p) for p in (path, *fallbacks)]
+        self.path = self.paths[0]
+        self._key: tuple | None = None
         self._df: pd.DataFrame | None = None
         self._series: dict[str, pd.DataFrame] = {}     # per-series frames, cleared when the file changes
         self._lock = threading.Lock()
 
     def _refresh(self) -> pd.DataFrame:  # caller holds the lock
-        mtime = self.path.stat().st_mtime
-        if self._df is None or mtime != self._mtime:
-            self._df = pd.read_parquet(self.path)
+        path = next((p for p in self.paths if p.exists()), self.paths[-1])
+        key = (path, path.stat().st_mtime)
+        if self._df is None or key != self._key:
+            self._df = pd.read_parquet(path)
             self._series = {}
-            self._mtime = mtime
-            log.info("History loaded from %s (%d rows)", self.path, len(self._df))
+            self._key, self.path = key, path
+            log.info("History loaded from %s (%d rows)", path, len(self._df))
         return self._df
 
     def frame(self) -> pd.DataFrame:
@@ -84,12 +90,19 @@ class HistoryStore:
             return self._series[sid]
 
 
+def next_day(hist: pd.DataFrame) -> date:
+    """D+1: the day after the last complete day of observed load (tomorrow in production, the replay's
+    tomorrow in the simulator). If the last day is incomplete, it is that day."""
+    last = hist[TARGET].dropna().index.max()
+    return (last + pd.to_timedelta(1, unit="h")).date()
+
+
 def check_history_span(hist: pd.DataFrame, target: date, params: dict) -> None:
     """Cheap check before any weather call: the stored load must cover the days before `target`."""
     days = int(params["serving"]["history_days"])
     load = hist[TARGET].dropna()
     t0 = pd.Timestamp(target)
-    if load.empty or load.index.min() > t0 - pd.to_timedelta(days, unit="D") or load.index.max() < t0 - pd.Timedelta(hours=1):
+    if load.empty or load.index.min() > t0 - pd.to_timedelta(days, unit="D") or load.index.max() < t0 - pd.to_timedelta(1, unit="h"):
         span = "empty" if load.empty else f"{load.index.min():%Y-%m-%d} .. {load.index.max():%Y-%m-%d %H:%M}"
         raise InsufficientHistory(f"load history ({span}) does not cover the {days} days before {target}")
 

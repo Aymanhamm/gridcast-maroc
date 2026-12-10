@@ -58,8 +58,8 @@ spec:
             timeoutSeconds: 3
             failureThreshold: 3
           lifecycle:
-            preStop:                    # let the Service remove the endpoint before uvicorn stops (no dropped requests)
-              exec: {command: ["sleep", "5"]}
+            preStop:                    # drain: the API answers `Connection: close` (clients reconnect elsewhere)
+              exec: {command: ["sh", "-c", "touch /tmp/gridcast-draining && sleep 10"]}  # and the Service drops the pod
           securityContext:
             allowPrivilegeEscalation: false
             readOnlyRootFilesystem: true

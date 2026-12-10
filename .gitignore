@@ -36,3 +36,6 @@ mobile/gridcast_app/.dart_tool/
 
 # Local secrets
 .secrets/
+
+# Simulator live store (simulator/replay.py)
+/data/live/
