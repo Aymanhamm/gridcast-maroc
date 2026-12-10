@@ -14,7 +14,7 @@ DVC := $(PY) -m dvc
 # Rich console output (Prefect) needs UTF-8 on Windows
 export PYTHONUTF8 := 1
 
-.PHONY: help setup ingest repro push pull test register gates promote retrain drift mlflow-up mlflow-ui mlflow-ui-archive up down logs prefect-server prefect-deploy prefect-worker k8s-all k8s-status k8s-release k8s-broken k8s-rollback k8s-down load-test
+.PHONY: help setup ingest repro push pull test register gates promote retrain drift mlflow-up mlflow-ui mlflow-ui-archive up down logs prefect-server prefect-deploy prefect-worker k8s-all k8s-status k8s-release k8s-broken k8s-rollback k8s-down load-test sim-init sim-bootstrap sim-step sim-heatwave sim-status sim-reset
 
 help:
 	@echo setup   - create .venv (Python 3.12) and install requirements
@@ -26,6 +26,7 @@ help:
 	@echo register / gates / promote - registry steps (challenger, quality gates, promotion)
 	@echo retrain - run the Prefect retrain flow locally (FORCE=1 to force training)
 	@echo drift   - run the Prefect drift_check flow locally
+	@echo sim-init / sim-bootstrap / sim-step [WEEKS=1] / sim-heatwave [WEEKS=2] / sim-status / sim-reset - drift simulator
 	@echo mlflow-up      - MLflow server (docker) on http://localhost:5000, needed by repro/retrain
 	@echo up / down / logs - full docker-compose stack (mlflow, api, prefect-server, prefect-worker)
 	@echo prefect-server - Prefect server and UI on http://127.0.0.1:4200
@@ -69,6 +70,25 @@ retrain:
 
 drift:
 	$(PY) flows/drift_check.py
+
+# --- drift simulator (production replay of 2017, simulator/replay.py; settings: params.yaml > simulator)
+sim-init:
+	$(PY) simulator/replay.py init
+
+sim-bootstrap:
+	$(PY) simulator/replay.py bootstrap
+
+sim-step:
+	$(PY) simulator/replay.py step --weeks $(or $(WEEKS),1)
+
+sim-heatwave:
+	$(PY) simulator/replay.py step --weeks $(or $(WEEKS),2) --heatwave
+
+sim-status:
+	$(PY) simulator/replay.py status
+
+sim-reset:
+	$(PY) simulator/replay.py reset
 
 mlflow-up:
 	docker compose up -d mlflow

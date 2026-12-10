@@ -187,7 +187,8 @@ drift:
   min_hours: 48                       # minimum observed hours after the champion's training end
   mape_factor: 1.5                    # drift if rolling MAPE > max(factor x champion backtest MAPE,
   mape_floor_pct: 5                   #                             floor) -- the floor avoids hair-triggers
-  observations_file: data/processed/features.parquet   # actuals + features (live store in Sprint 6)
+  observations_file: data/live/features.parquet        # live store written by simulator/replay.py
+  observations_fallback: data/processed/features.parquet  # used when no simulation is running
   report_file: reports/drift_report.json
 
 prefect:
@@ -198,7 +199,8 @@ prefect:
   retrain_deployment: retrain/retrain-weekly
 
 serving:
-  history_file: data/processed/hourly.parquet   # load + weather history (live store fed by the simulator in Sprint 6)
+  history_file: data/live/hourly.parquet         # live store (simulator), with the next day's weather
+  history_fallback: data/processed/hourly.parquet  # used when no simulation is running
   history_days: 8                                # days of history needed before the target day (J-7 lag + rolling)
   model_alias: champion
   require_all_models: true                       # /ready = 503 until every series' champion is loaded
@@ -226,3 +228,21 @@ load_test:
     - {city: tetouan, zone: quads, date: "2017-11-20"}
     - {city: marrakech, date: "2023-12-15"}
     - {city: boujdour, date: "2024-05-20"}
+
+simulator:                        # Sprint 6 - simulator/replay.py: 2017 replayed week by week as "production"
+  series: [tetouan-quads, tetouan-smir, tetouan-boussafou]
+  start: "2017-10-01"             # production starts here: champions are trained on data before it (train.cutoff)
+  live_dir: data/live             # live store: hourly.parquet (+ next-day weather), features.parquet, state.json
+  heatwave:                       # --heatwave: +delta_c on temperature and the matching load increase
+    start: "2017-10-16"           # an autumn chergui episode (hot, dry wind)
+    days: 5
+    delta_c: 6.0
+    # scenario hypothesis: load +pct_per_c % per degC (cooling demand during the heatwave). The 2017 data cannot
+    # give it: day-to-day load does not react to temperature (anomaly slope ~0), and the summer-wide slope
+    # (1-7 %/degC) mixes heat with the tourist season. Both diagnostics are written to state.json.
+    pct_per_c: 3.0
+    hot_day_c: 20.0               # hot day = daily mean temperature above this (diagnostics)
+
+demo:
+  # time budget per step of the oral demo, minutes (scripts/demo.py, guide 10)
+  budget_min: {1: 2, 2: 3, 3: 3, 4: 3, 5: 4, 6: 4, 7: 4, 8: 2}
