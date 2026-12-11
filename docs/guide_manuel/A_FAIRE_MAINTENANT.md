@@ -1,0 +1,50 @@
+# À faire — état final (Sprint 6 terminé)
+
+## 1. Partie code : terminée
+Les 6 sprints sont livrés, testés et commités :
+- pytest : 45 tests ;
+- `flutter test` : 3 tests ;
+- simulateur validé de bout en bout ;
+- Kubernetes : 0 erreur mesurée.
+
+Il ne reste **que des tâches manuelles** : outils graphiques, captures, `flows.json`, APK, répétition et rapport.
+Elles sont listées ci-dessous dans l'ordre conseillé.
+
+## 2. Ce qui a été exécuté et mesuré (pour le rapport)
+| Élément | Résultat | Fichier |
+|---|---|---|
+| Rolling update v1 → v2 sous charge | 0 erreur / 3652 requêtes (1671 v1, 1981 v2) | `reports/load_test_rolling_update.json` |
+| Image cassée + rollback sous charge | 0 erreur / 3946 requêtes, aucune réponse de `broken` | `reports/load_test_broken_rollback.json` |
+| Correctif trouvé par la mesure | 1 erreur keep-alive sur 5269 avant le drainage `Connection: close`, 0 après | commit `6eb5b24` |
+| Rejeu + vague de chaleur | semaine normale : pas de dérive ; après la vague : dérive quads (8,1 % > 6,7 %) et boussafou (7,9 % > 6,7 %) | `reports/simulation_heatwave.json` |
+| Réentraînement après dérive (18 min) | quads et smir promus ; boussafou **refusé** par les gates (4,56 > 4,45) | idem |
+| Semaine suivante | boussafou revenu sous le seuil ; quads v5 encore au-dessus (effet d'écho des retards J-7) | idem |
+| Prefect (Docker) | `drift-daily` : *Completed, no drift* ; `retrain-weekly` (force) : *Completed* | UI `:4200` |
+
+## 3. Tes tâches, dans l'ordre
+| # | Tâche | Guide | Durée | Livrable |
+|---|---|---|---|---|
+| A | **Orange** : exploration et Test & Score | [02](02_orange_eda.md) | 1 h | **`orange/eda_gridcast.ows`** + captures |
+| B | **MLflow UI** : runs, registre, historique d'alias (dont ceux du simulateur) | [04](04_mlflow_ui.md) | 30 min | captures |
+| C | **Prefect UI** : deployments, runs, artefact `gates-report` | [05](05_prefect_ui.md) | 20 min | captures |
+| D | **Kubernetes** : rejouer la démo et faire les captures | [09](09_demo_kubernetes.md) | 30 min | captures |
+| E | **Node-RED** : construire le flow d'alerte de pic, puis l'exporter | [07](07_nodered.md) | 45 min | **`nodered/flows.json`** + captures |
+| F | **Flutter** : émulateur, URL + clé, APK | [08](08_flutter.md) | 45 min | APK + captures |
+| G | **Répétition de la démo** (≥ 2 fois, chronométrée) | [10](10_repetition_demo.md) | 2 × 1 h | temps réels notés |
+| H | **Rapport** | [11](11_plan_rapport.md) | — | rapport |
+| — | (optionnel) KNIME, H2O Flow | [03](03_knime_optionnel.md), [06](06_h2o_flow_optionnel.md) | — | — |
+
+Range les captures dans `docs/captures/NN_nom/`.
+
+## 4. Règles pratiques
+- **Docker Desktop** doit être lancé pour MLflow, l'API, Prefect et Kubernetes.
+- RAM : ne fais pas tourner en même temps kind, l'émulateur Android et un réentraînement.
+- Après un réentraînement dans le worker Docker (sans H2O) ou une répétition du simulateur, remets l'état commité :
+  ```powershell
+  make sim-reset
+  git restore --source=HEAD --staged --worktree -- reports dvc.lock params.yaml
+  .venv\Scripts\python.exe -m dvc checkout --force
+  ```
+  ✅ `.venv\Scripts\python.exe -m dvc status` affiche `Data and pipelines are up to date.`
+- Commite tes livrables : `git add orange/eda_gridcast.ows nodered/flows.json docs/captures`, puis `git commit -m "..."`.
+- Si une erreur n'est pas couverte par un guide, garde la commande, le message complet et le numéro d'étape.

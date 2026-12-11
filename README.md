@@ -3,7 +3,9 @@
 Plateforme MLOps de prévision de la charge électrique horaire à J+1 (24 heures) pour 7 séries marocaines :
 Tétouan (zones Quads, Smir, Boussafou), Laâyoune, Boujdour, Foum El Oued et Marrakech.
 
-> README provisoire : il sera complété à la fin de chaque sprint (version finale au Sprint 6).
+Chaîne complète : données versionnées (DVC) → entraînement et suivi (MLflow) → quality gates et registre →
+orchestration (Prefect) → API sécurisée (FastAPI, Docker) → Kubernetes sans coupure (kind) → détection de dérive sur un
+rejeu de production avec vague de chaleur → clients (Flutter, Node-RED). Architecture : [docs/architecture.md](docs/architecture.md).
 
 ## État d'avancement
 
@@ -14,7 +16,7 @@ Tétouan (zones Quads, Smir, Boussafou), Laâyoune, Boujdour, Foum El Oued et Ma
 | 3 — Registre | Model Registry, gates, Prefect | ✅ |
 | 4 — API | FastAPI, sécurité, tests, Docker | ✅ |
 | 5 — Kubernetes | kind, rolling update, rollback | ✅ |
-| 6 — Intégration | simulateur, Flutter, démo | ⏳ |
+| 6 — Intégration | simulateur de dérive, app Flutter, Node-RED, script de démo | ✅ |
 
 ## Démarrage rapide (Windows, PowerShell)
 
@@ -102,10 +104,52 @@ make mlflow-up                               # registre MLflow (les pods y charg
 make k8s-all                                 # cluster kind + images v1/v2/broken + déploiement -> http://127.0.0.1:8090
 make load-test DURATION=300                  # dans une 2e fenêtre : test de charge (0 erreur attendue)
 make k8s-release TAG=v2                      # rolling update sans coupure
-make k8s-broken                              # release cassée bloquée par la readiness, puis rollback automatique
+make k8s-broken                              # release cassée bloquée par la readiness, puis rollback
 make k8s-down                                # suppression du cluster
+```
+
+## Simulateur de dérive
+
+`simulator/replay.py` rejoue Tétouan 2017 semaine par semaine comme si les données arrivaient en production
+(à partir du 2017-10-01), avec une vague de chaleur optionnelle (+X °C et hausse de charge correspondante).
+Les champions sont entraînés sur les données antérieures (`train.cutoff`, avancé à chaque semaine rejouée) ;
+l'API sert le « demain » du rejeu et `drift_check` lit les données arrivées (`data/live/`).
+
+```powershell
+make sim-init                                # store live au 2017-10-01, train.cutoff = 2017-10-01
+make retrain; make sim-bootstrap             # champions entraînés avant le départ -> @champion
+make sim-step                                # une semaine normale ; make drift -> pas de dérive
+make sim-heatwave                            # 2 semaines dont la vague (+6 °C, +3 %/°C) ; make drift -> dérive
+make retrain                                 # réentraînement avec les nouvelles données, gates, promotion
+make sim-status; make sim-reset              # état du rejeu ; retour à l'état initial
+```
+
+La sensibilité de la charge à la température pendant la vague est une **hypothèse de scénario** (`params.yaml >
+simulator.heatwave.pct_per_c`) : en 2017, la charge de Tétouan ne réagit pas à la température d'un jour à l'autre
+(diagnostics enregistrés dans `data/live/state.json`).
+
+## Clients et démo
+
+| Élément | Où | Guide |
+|---|---|---|
+| App Flutter (prévision J+1, version du modèle, alerte de pic) | `mobile/gridcast_app/` | [08](docs/guide_manuel/08_flutter.md) |
+| Flow Node-RED (alerte horaire de pic, tableau de bord) | `nodered/flows.json` (construit à la main) | [07](docs/guide_manuel/07_nodered.md) |
+| Démo en 8 étapes chronométrées | `python scripts/demo.py --list` | [10](docs/guide_manuel/10_repetition_demo.md) |
+| Plan du rapport | — | [11](docs/guide_manuel/11_plan_rapport.md) |
+
+## Tâches manuelles
+
+Les outils graphiques (Orange, MLflow UI, Prefect UI, Node-RED, Flutter, captures) sont faits à la main en suivant
+[docs/guide_manuel/](docs/guide_manuel/) ; liste à jour : [A_FAIRE_MAINTENANT.md](docs/guide_manuel/A_FAIRE_MAINTENANT.md).
+
+## Tests
+
+```powershell
+make test                                    # pytest : données, modèles, gates, dérive, API, simulateur
+cd mobile\gridcast_app; flutter test         # app Flutter
 ```
 
 ## Configuration
 
-Tous les paramètres (séries, coordonnées, seuils de nettoyage, API Open-Meteo) sont dans [params.yaml](params.yaml).
+Tous les paramètres (séries, coordonnées, seuils, budgets, gates, dérive, Kubernetes, simulateur, démo) sont dans
+[params.yaml](params.yaml) ; les secrets dans `.env` / `.secrets/` (ignorés par Git) ou dans des variables d'environnement.
