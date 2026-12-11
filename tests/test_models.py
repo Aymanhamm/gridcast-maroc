@@ -37,3 +37,15 @@ def test_h2o_can_be_disabled():
     params = load_params()
     params = {**params, "models": {**params["models"], "h2o": {**params["models"]["h2o"], "enabled": False}}}
     assert "h2o" not in enabled_models(params)
+
+
+def test_flaml_predicts_with_a_column_that_was_constant_at_fit_time():
+    from gridcast.models.base import FlamlModel
+
+    rng = np.random.default_rng(0)
+    X = pd.DataFrame({"a": rng.normal(size=300), "b": rng.normal(size=300), "flag": 0})   # flag constant
+    y = 100 + 5 * X.a + X.b
+    m = FlamlModel({"time_budget": 2, "estimator_list": ["rf"], "metric": "mape", "seed": 0}).fit(X, y)
+    X2 = X.assign(flag=1)                                   # e.g. is_ramadan in the test fold
+    assert len(m.predict(X2)) == 300
+    assert list(m.export().feature_names_in_) == ["a", "b", "flag"]

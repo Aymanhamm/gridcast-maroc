@@ -104,7 +104,10 @@ class FlamlModel(ForecastModel):
             self.best_estimator_name = automl.best_estimator
             self.best_config = automl.best_config
             self._template = automl.model.estimator
-            self.estimator = automl.model.estimator
+            # FLAML's data transformer drops constant columns (e.g. is_ramadan before the first Ramadan of the
+            # training window); its raw estimator would then reject them at predict time. Refit the best
+            # configuration on all the columns so the model (and the served artefact) takes the full feature set.
+            self.estimator = clone(self._template).fit(X, y)
             log.info("FLAML best: %s %s", self.best_estimator_name, self.best_config)
         else:
             self.estimator = clone(self._template).fit(X, y)

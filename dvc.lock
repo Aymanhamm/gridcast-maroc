@@ -316,8 +316,8 @@ stages:
       size: 1134
     - path: src/gridcast/models
       hash: md5
-      md5: f610665a00c18962f3278b8c9cbb78df.dir
-      size: 17299
+      md5: 28b35c92381cbc12ff32ee385ad0012f.dir
+      size: 17641
       nfiles: 4
     params:
       params.yaml:
@@ -454,27 +454,27 @@ stages:
     outs:
     - path: models
       hash: md5
-      md5: 38bf122d0428c2e1f4ce0777abe91635.dir
-      size: 752484
+      md5: 706d793554b15343f25946106066366f.dir
+      size: 746551
       nfiles: 21
     - path: reports/backtest_predictions.parquet
       hash: md5
-      md5: 7cf2a3f125cf1d1258374b099b82f3d9
-      size: 1739734
+      md5: b7ce31cc938464ee19052337f1a5b55e
+      size: 1739926
     - path: reports/train_runs.json
       hash: md5
-      md5: 6b446bdbcebd6245c19471b097eaeef3
+      md5: 54738366f3411685f2a5f021caf902b7
       size: 3298
   evaluate:
     cmd: python -m gridcast.evaluation.evaluate
     deps:
     - path: reports/backtest_predictions.parquet
       hash: md5
-      md5: 7cf2a3f125cf1d1258374b099b82f3d9
-      size: 1739734
+      md5: b7ce31cc938464ee19052337f1a5b55e
+      size: 1739926
     - path: reports/train_runs.json
       hash: md5
-      md5: 6b446bdbcebd6245c19471b097eaeef3
+      md5: 54738366f3411685f2a5f021caf902b7
       size: 3298
     - path: src/gridcast/evaluation
       hash: md5
@@ -490,10 +490,10 @@ stages:
     outs:
     - path: reports/metrics.json
       hash: md5
-      md5: a2022e72e236e1c71eea636a1b99f74c
-      size: 4834
+      md5: 9fc9e742e60d5c476c33d79e65997160
+      size: 4835
     - path: reports/plots
       hash: md5
-      md5: c962759d3180d1c7845052df75be0073.dir
-      size: 1441271
+      md5: b632d336217f6e1096e45ebfcce01f9c.dir
+      size: 1442440
       nfiles: 8

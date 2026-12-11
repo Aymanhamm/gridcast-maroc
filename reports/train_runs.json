@@ -1,84 +1,84 @@
 {
-  "parent_run_id": "67d95d52dd8842cdacbf04ea2e6706ee",
+  "parent_run_id": "fe92f2b5bf0b423aae8a7047249f1217",
   "runs": {
     "tetouan-quads": {
-      "naive_seasonal": "9f2e3b6065ea4c218a47b01940dc8f7e",
-      "ridge": "5f50b9f7dad749bdbff99b4e30e29a51",
-      "flaml": "4a54046de42241e4bd327a0b042a6b26",
-      "h2o": "4e6f14a161e44c8fa177bb47fe570d1d"
+      "naive_seasonal": "ad559e39cd51401f8326ce6aa54d112b",
+      "ridge": "780d7d55c6384968bda76b0b09384b86",
+      "flaml": "47e4fbc4d513402c81def00723c57312",
+      "h2o": "244070a7c7ea4042bde65656c9ac2ade"
     },
     "tetouan-smir": {
-      "naive_seasonal": "eea28e2f59a545f680a6ef3cb2fa655b",
-      "ridge": "a0511c37933b46e1b4e9994f77275938",
-      "flaml": "a315d251c5d84cc4b135ae4bea8ae1d6",
-      "h2o": "f376a97ac7c34c9fbc4cf97ac22177cd"
+      "naive_seasonal": "62be675e4a03432dbdd7f6f0a3e734b7",
+      "ridge": "38e738ea98aa4f1ea48eeb8450651f5e",
+      "flaml": "14cc78e8f2d24781bbfd4ae0117f8c17",
+      "h2o": "e24886911f9f4cb8a38744ca78d57993"
     },
     "tetouan-boussafou": {
-      "naive_seasonal": "cdaba5dd5d354b6ba23625cb62536715",
-      "ridge": "03efe18b9791470ead4afc2ebf20216b",
-      "flaml": "4b1b4976d5864e02ab62195221bc1b11",
-      "h2o": "ce7c636611fb4795947973516478b04f"
+      "naive_seasonal": "d30aa151b6214114a3d262ddc152cd7e",
+      "ridge": "59a23e128cb04b2690e8af3cc1671621",
+      "flaml": "b2e2b7162ab84c4ea6dc12969618c328",
+      "h2o": "dc19e25606564478b46b79604e06dd50"
     },
     "laayoune": {
-      "naive_seasonal": "10e8f306f32b49349c1c5c6a3044deab",
-      "ridge": "76e5701af02147e8afcffded053d0f77",
-      "flaml": "20a59bac279b49e4b12c470b5d8a830e",
-      "h2o": "080354ce9d934a25af138a0e9a993814"
+      "naive_seasonal": "8a0d9a32c4384a4ba21d91c4206cbf0d",
+      "ridge": "30b4ea754eef4414be071d99ba312be8",
+      "flaml": "92c2bdb4589e40ebb4979d77016f444d",
+      "h2o": "32b6ee8ae8854bdb9087e080d919c309"
     },
     "boujdour": {
-      "naive_seasonal": "d9c7a0f87124498eba80c4b1b9959837",
-      "ridge": "cb14e72350724d93a8c746de735cf047",
-      "flaml": "a3f2c9af131849f791a2696a70f399e9",
-      "h2o": "fcc5510c229848398119346d6d98e6d5"
+      "naive_seasonal": "c9fd87b5a0324654a47eef151b1f67f5",
+      "ridge": "273bf0eda4fd4857acde86030fbd17c4",
+      "flaml": "1f023413205f4e2c8072b09e0b48e85d",
+      "h2o": "0c8acff30346496b9ee1ab82b7261f9f"
     },
     "foum-el-oued": {
-      "naive_seasonal": "746a542c21254466b62d541589be6c31",
-      "ridge": "e25335ae65bf4a8c88631dfb46cafeb0",
-      "flaml": "2e062d19ec9e41c496567e441a2bd9f9",
-      "h2o": "f261d36956164cd3b061a844630aa5f0"
+      "naive_seasonal": "a2f759bc9d9744e7a3aa923748d15b26",
+      "ridge": "e8f4c772c1db44ad8be9fda6777f85f0",
+      "flaml": "8e3f40d8636c4d7290d8121a920d711f",
+      "h2o": "3a443d663a1e46e99ae52355ea23f4bc"
     },
     "marrakech": {
-      "naive_seasonal": "195968c427b849bc913df6b263ff2af1",
-      "ridge": "e83568ab781e4d6686e5b9a8358e6e98",
-      "flaml": "f0a2a38f7ee84b06aace3df14fd230be",
-      "h2o": "9cf9b5c83e574dd28c6c40d53f66870e"
+      "naive_seasonal": "059338cc6d6948bcb1154e46a9ce4321",
+      "ridge": "e1cdef6640794ad48393645ca93f52bd",
+      "flaml": "ef2a39c3007a495da8460b61db6ba393",
+      "h2o": "6aad49fd104f4748a93255178d429ebb"
     }
   },
   "model_uris": {
     "tetouan-quads": {
-      "naive_seasonal": "models:/m-a3920978978b4c50acc782a35cb1cb15",
-      "ridge": "models:/m-6b8682cdadf3465ebbc4217b4b2b4b38",
-      "flaml": "models:/m-e959724071884344835a6167ac23e53f"
+      "naive_seasonal": "models:/m-67e0d09aa0e143c5a8c9a8513848fa44",
+      "ridge": "models:/m-1670b9f3f5ce41c597da97c5d05f25f2",
+      "flaml": "models:/m-abe91b58b9f443589038452c80b9abf5"
     },
     "tetouan-smir": {
-      "naive_seasonal": "models:/m-b3870c244a15498cadb8321187b65355",
-      "ridge": "models:/m-4b12cb93a8ac41338b7a0bac29f75d17",
-      "flaml": "models:/m-caed34c778af4c2f8235a87bb3f32471"
+      "naive_seasonal": "models:/m-f24bf225869c4ed69b9b916f94807f57",
+      "ridge": "models:/m-a1717777e634446b91f2b3dcd4478621",
+      "flaml": "models:/m-52233ea994564e3499111733ab3a35a0"
     },
     "tetouan-boussafou": {
-      "naive_seasonal": "models:/m-d7ddec7889534882abea700ba79bd3e9",
-      "ridge": "models:/m-502c2e64878f43dabc2d5fa0189cc2c7",
-      "flaml": "models:/m-d191a80467b14f21a27408cb16698592"
+      "naive_seasonal": "models:/m-59d2487473964473831cc1972694c522",
+      "ridge": "models:/m-b88c5dac139c4d3da6f961204531d2ff",
+      "flaml": "models:/m-b218418b1b0b43e881fa41c64d0889d5"
     },
     "laayoune": {
-      "naive_seasonal": "models:/m-65d7c08957864b858c3362e275a45a29",
-      "ridge": "models:/m-4db4980d2f644aecb1cf86f959baa4cf",
-      "flaml": "models:/m-009a8caeb9ea4ce5911c0b0aeaf0e863"
+      "naive_seasonal": "models:/m-c3be8dad2d3f41fbbe017d40eb752648",
+      "ridge": "models:/m-11cc043f83224595ab4b3397ffb3cb95",
+      "flaml": "models:/m-7da10f3dbd8e4215b77e4da47574a86e"
     },
     "boujdour": {
-      "naive_seasonal": "models:/m-63c819654b5f44bcab2aefa7727dd97b",
-      "ridge": "models:/m-6889b078f784451fada9df2586c90403",
-      "flaml": "models:/m-71cc292bd45548b08d0d70d8712fd2de"
+      "naive_seasonal": "models:/m-dbc688dd50ce4314b884573035575435",
+      "ridge": "models:/m-b1f5c124e63d4c2a95955ef8af7b818c",
+      "flaml": "models:/m-9942eadd24d84b07af90165b83070529"
     },
     "foum-el-oued": {
-      "naive_seasonal": "models:/m-b8a97aa0630f4c1ab8637d2616301fad",
-      "ridge": "models:/m-cd05bb6c3ff643d385aaae2c5bf43ee6",
-      "flaml": "models:/m-a318fcb102c9487b97215c2ce1493cd1"
+      "naive_seasonal": "models:/m-4d89ea2b813749328e96ec525dca538d",
+      "ridge": "models:/m-94fbe5c3399c486dbfaec9d904fd4cac",
+      "flaml": "models:/m-c7bbe45ea9f648d9a3389559fea164b2"
     },
     "marrakech": {
-      "naive_seasonal": "models:/m-f6bc3afbb5d148a7b6da1a715f911d0b",
-      "ridge": "models:/m-cc5efd9957904973bd44fbbbd10753ed",
-      "flaml": "models:/m-5af8fb704cd4410c82f6226bc5393479"
+      "naive_seasonal": "models:/m-daf172e43b3447d0a0a6700919645c43",
+      "ridge": "models:/m-a191530e069e48289b4e063363c5a6d8",
+      "flaml": "models:/m-8bcb281d74be43c8881291cc2cd2eb4a"
     }
   }
 }

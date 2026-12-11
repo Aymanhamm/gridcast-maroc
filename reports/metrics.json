@@ -105,11 +105,11 @@
       "gain_vs_baseline_pct": 20.4538
     },
     "flaml": {
-      "mape": 8.8329,
-      "rmse": 162.5815,
-      "peak_mape": 7.984,
-      "peak_hour_shift": 1.6196,
-      "gain_vs_baseline_pct": 25.8987
+      "mape": 8.7536,
+      "rmse": 160.1624,
+      "peak_mape": 7.9848,
+      "peak_hour_shift": 1.8533,
+      "gain_vs_baseline_pct": 26.5646
     },
     "h2o": {
       "mape": 8.8845,
