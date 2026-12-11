@@ -1,0 +1,190 @@
+{
+  "description": "Replay of Tetouan 2017 from 2017-10-01 with a heatwave (scripts: simulator/replay.py, flows/*). Measured on 2026-12-10, i5-10th gen 16 GB, local Prefect runs.",
+  "start": "2017-10-01 00:00:00",
+  "heatwave": {
+    "start": "2017-10-16 00:00:00",
+    "end": "2017-10-21 00:00:00",
+    "delta_c": 6.0,
+    "pct_per_c": 3.0
+  },
+  "sensitivity_diagnostics": {
+    "tetouan-quads": {
+      "hot_days": 135,
+      "seasonal_pct_per_c": 1.171,
+      "anomaly_pct_per_c": -0.217
+    },
+    "tetouan-smir": {
+      "hot_days": 135,
+      "seasonal_pct_per_c": 3.156,
+      "anomaly_pct_per_c": 0.032
+    },
+    "tetouan-boussafou": {
+      "hot_days": 135,
+      "seasonal_pct_per_c": 6.924,
+      "anomaly_pct_per_c": -0.09
+    }
+  },
+  "steps": [
+    {
+      "from": "2017-10-01 00:00:00",
+      "to": "2017-10-08 00:00:00",
+      "heatwave_hours": 0,
+      "mean_temperature": 22.92
+    },
+    {
+      "from": "2017-10-08 00:00:00",
+      "to": "2017-10-22 00:00:00",
+      "heatwave_hours": 120,
+      "mean_temperature": 22.4
+    },
+    {
+      "from": "2017-10-22 00:00:00",
+      "to": "2017-10-29 00:00:00",
+      "heatwave_hours": 0,
+      "mean_temperature": 19.27
+    }
+  ],
+  "drift_checks": [
+    {
+      "clock": "2017-10-08",
+      "after": "normal week, champions v4 (trained until 2017-09-30)",
+      "series": {
+        "tetouan-quads": [
+          3.327,
+          6.673,
+          false
+        ],
+        "tetouan-smir": [
+          3.719,
+          9.183,
+          false
+        ],
+        "tetouan-boussafou": [
+          3.062,
+          6.668,
+          false
+        ]
+      }
+    },
+    {
+      "clock": "2017-10-22",
+      "after": "2 weeks incl. heatwave 16-21 Oct (+6 degC, load +18 %)",
+      "series": {
+        "tetouan-quads": [
+          8.145,
+          6.673,
+          true
+        ],
+        "tetouan-smir": [
+          7.225,
+          9.183,
+          false
+        ],
+        "tetouan-boussafou": [
+          7.867,
+          6.668,
+          true
+        ]
+      }
+    },
+    {
+      "clock": "2017-10-29",
+      "after": "retrain + gates (quads, smir -> v5; boussafou kept v4), 1 normal week",
+      "series": {
+        "tetouan-quads": [
+          7.566,
+          6.284,
+          true
+        ],
+        "tetouan-smir": [
+          5.163,
+          9.004,
+          false
+        ],
+        "tetouan-boussafou": [
+          5.817,
+          6.668,
+          false
+        ]
+      },
+      "note": "quads v5 still above threshold: the J-7 lag features of 22-27 Oct point into the heatwave days (echo effect)"
+    }
+  ],
+  "drift_columns": [
+    "rolling_mape_7d",
+    "threshold",
+    "drift"
+  ],
+  "retrain_after_drift": {
+    "duration_s": 1079,
+    "gates": {
+      "tetouan-quads": {
+        "passed": true,
+        "challenger": "5",
+        "champion": "4",
+        "checks": {
+          "mape_better_than_champion": [
+            4.1893,
+            4.4487,
+            true
+          ],
+          "gain_vs_baseline": [
+            18.26,
+            10,
+            true
+          ],
+          "latency_p95_ms": [
+            9.89,
+            100,
+            true
+          ]
+        }
+      },
+      "tetouan-smir": {
+        "passed": true,
+        "challenger": "5",
+        "champion": "4",
+        "checks": {
+          "mape_better_than_champion": [
+            6.0028,
+            6.1219,
+            true
+          ],
+          "gain_vs_baseline": [
+            14.78,
+            10,
+            true
+          ],
+          "latency_p95_ms": [
+            37.99,
+            100,
+            true
+          ]
+        }
+      },
+      "tetouan-boussafou": {
+        "passed": false,
+        "challenger": "5",
+        "champion": "4",
+        "checks": {
+          "mape_better_than_champion": [
+            4.5568,
+            4.4454,
+            false
+          ],
+          "gain_vs_baseline": [
+            44.96,
+            10,
+            true
+          ],
+          "latency_p95_ms": [
+            22.82,
+            100,
+            true
+          ]
+        }
+      }
+    }
+  },
+  "retrain_before_start_duration_s": 1163
+}

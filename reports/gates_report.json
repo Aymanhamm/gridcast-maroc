@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-08T20:13:13+00:00",
+  "generated_at": "2026-12-10T23:53:39+00:00",
   "thresholds": {
     "min_gain_vs_baseline_pct": 10,
     "max_latency_p95_ms": 100
@@ -7,106 +7,106 @@
   "series": {
     "tetouan-quads": {
       "model_name": "load-tetouan-quads",
-      "challenger_version": "1",
+      "challenger_version": "5",
       "challenger_model": "flaml",
-      "champion_version": null,
+      "champion_version": "4",
       "checks": [
         {
           "name": "mape_better_than_champion",
           "passed": true,
-          "value": 3.899,
-          "threshold": null,
-          "note": "bootstrap: no champion yet"
+          "value": 4.1893,
+          "threshold": 4.4487,
+          "note": ""
         },
         {
           "name": "gain_vs_baseline",
           "passed": true,
-          "value": 13.5,
+          "value": 18.26,
           "threshold": 10,
           "note": ""
         },
         {
           "name": "latency_p95_ms",
           "passed": true,
-          "value": 7.84,
+          "value": 9.89,
           "threshold": 100,
-          "note": "p50=6.16 ms"
+          "note": "p50=8.82 ms"
         }
       ],
       "passed": true
     },
     "tetouan-smir": {
       "model_name": "load-tetouan-smir",
-      "challenger_version": "1",
+      "challenger_version": "5",
       "challenger_model": "ridge",
-      "champion_version": null,
+      "champion_version": "4",
       "checks": [
         {
           "name": "mape_better_than_champion",
           "passed": true,
-          "value": 5.2847,
-          "threshold": null,
-          "note": "bootstrap: no champion yet"
+          "value": 6.0028,
+          "threshold": 6.1219,
+          "note": ""
         },
         {
           "name": "gain_vs_baseline",
           "passed": true,
-          "value": 17.77,
+          "value": 14.78,
           "threshold": 10,
           "note": ""
         },
         {
           "name": "latency_p95_ms",
           "passed": true,
-          "value": 32.19,
+          "value": 37.99,
           "threshold": 100,
-          "note": "p50=16.00 ms"
+          "note": "p50=25.22 ms"
         }
       ],
       "passed": true
     },
     "tetouan-boussafou": {
       "model_name": "load-tetouan-boussafou",
-      "challenger_version": "1",
+      "challenger_version": "5",
       "challenger_model": "ridge",
-      "champion_version": null,
+      "champion_version": "4",
       "checks": [
         {
           "name": "mape_better_than_champion",
-          "passed": true,
-          "value": 5.3169,
-          "threshold": null,
-          "note": "bootstrap: no champion yet"
+          "passed": false,
+          "value": 4.5568,
+          "threshold": 4.4454,
+          "note": ""
         },
         {
           "name": "gain_vs_baseline",
           "passed": true,
-          "value": 45.97,
+          "value": 44.96,
           "threshold": 10,
           "note": ""
         },
         {
           "name": "latency_p95_ms",
           "passed": true,
-          "value": 17.15,
+          "value": 22.82,
           "threshold": 100,
-          "note": "p50=15.65 ms"
+          "note": "p50=15.77 ms"
         }
       ],
-      "passed": true
+      "passed": false
     },
     "laayoune": {
       "model_name": "load-laayoune",
-      "challenger_version": "1",
+      "challenger_version": "5",
       "challenger_model": "ridge",
-      "champion_version": null,
+      "champion_version": "1",
       "checks": [
         {
           "name": "mape_better_than_champion",
-          "passed": true,
+          "passed": false,
           "value": 4.5186,
-          "threshold": null,
-          "note": "bootstrap: no champion yet"
+          "threshold": 4.5186,
+          "note": ""
         },
         {
           "name": "gain_vs_baseline",
@@ -118,25 +118,25 @@
         {
           "name": "latency_p95_ms",
           "passed": true,
-          "value": 30.94,
+          "value": 21.49,
           "threshold": 100,
-          "note": "p50=16.28 ms"
+          "note": "p50=15.28 ms"
         }
       ],
-      "passed": true
+      "passed": false
     },
     "boujdour": {
       "model_name": "load-boujdour",
-      "challenger_version": "1",
+      "challenger_version": "5",
       "challenger_model": "flaml",
-      "champion_version": null,
+      "champion_version": "1",
       "checks": [
         {
           "name": "mape_better_than_champion",
-          "passed": true,
+          "passed": false,
           "value": 7.2345,
-          "threshold": null,
-          "note": "bootstrap: no champion yet"
+          "threshold": 7.2345,
+          "note": ""
         },
         {
           "name": "gain_vs_baseline",
@@ -148,25 +148,25 @@
         {
           "name": "latency_p95_ms",
           "passed": true,
-          "value": 6.64,
+          "value": 6.06,
           "threshold": 100,
-          "note": "p50=5.46 ms"
+          "note": "p50=4.94 ms"
         }
       ],
-      "passed": true
+      "passed": false
     },
     "foum-el-oued": {
       "model_name": "load-foum-el-oued",
-      "challenger_version": "1",
+      "challenger_version": "5",
       "challenger_model": "ridge",
-      "champion_version": null,
+      "champion_version": "1",
       "checks": [
         {
           "name": "mape_better_than_champion",
-          "passed": true,
+          "passed": false,
           "value": 14.9421,
-          "threshold": null,
-          "note": "bootstrap: no champion yet"
+          "threshold": 14.9421,
+          "note": ""
         },
         {
           "name": "gain_vs_baseline",
@@ -178,45 +178,45 @@
         {
           "name": "latency_p95_ms",
           "passed": true,
-          "value": 17.61,
+          "value": 17.45,
           "threshold": 100,
-          "note": "p50=16.14 ms"
+          "note": "p50=15.12 ms"
         }
       ],
-      "passed": true
+      "passed": false
     },
     "marrakech": {
       "model_name": "load-marrakech",
-      "challenger_version": "1",
+      "challenger_version": "5",
       "challenger_model": "flaml",
-      "champion_version": null,
+      "champion_version": "4",
       "checks": [
         {
           "name": "mape_better_than_champion",
           "passed": true,
-          "value": 8.8329,
-          "threshold": null,
-          "note": "bootstrap: no champion yet"
+          "value": 8.738,
+          "threshold": 8.7536,
+          "note": ""
         },
         {
           "name": "gain_vs_baseline",
           "passed": true,
-          "value": 25.9,
+          "value": 26.7,
           "threshold": 10,
           "note": ""
         },
         {
           "name": "latency_p95_ms",
           "passed": true,
-          "value": 6.32,
+          "value": 70.33,
           "threshold": 100,
-          "note": "p50=5.21 ms"
+          "note": "p50=34.55 ms"
         }
       ],
       "passed": true
     }
   },
-  "n_passed": 7,
-  "n_failed": 0,
-  "all_passed": true
+  "n_passed": 3,
+  "n_failed": 4,
+  "all_passed": false
 }

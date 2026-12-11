@@ -1,51 +1,51 @@
 {
   "tetouan-quads": {
     "model_name": "load-tetouan-quads",
-    "version": "1",
+    "version": "5",
     "model": "flaml",
-    "mape": 3.899,
-    "run_id": "4a54046de42241e4bd327a0b042a6b26"
+    "mape": 4.1893,
+    "run_id": "e77c79207fb84abdbf20fdbc41bd2844"
   },
   "tetouan-smir": {
     "model_name": "load-tetouan-smir",
-    "version": "1",
+    "version": "5",
     "model": "ridge",
-    "mape": 5.2847,
-    "run_id": "a0511c37933b46e1b4e9994f77275938"
+    "mape": 6.0028,
+    "run_id": "4dfb5df4978e4e9891028575a0847876"
   },
   "tetouan-boussafou": {
     "model_name": "load-tetouan-boussafou",
-    "version": "1",
+    "version": "5",
     "model": "ridge",
-    "mape": 5.3169,
-    "run_id": "03efe18b9791470ead4afc2ebf20216b"
+    "mape": 4.5568,
+    "run_id": "b06228c15d6b41428551674fb3753d5f"
   },
   "laayoune": {
     "model_name": "load-laayoune",
-    "version": "1",
+    "version": "5",
     "model": "ridge",
     "mape": 4.5186,
-    "run_id": "76e5701af02147e8afcffded053d0f77"
+    "run_id": "f217b5cd7e774722bc266ed2758b8521"
   },
   "boujdour": {
     "model_name": "load-boujdour",
-    "version": "1",
+    "version": "5",
     "model": "flaml",
     "mape": 7.2345,
-    "run_id": "a3f2c9af131849f791a2696a70f399e9"
+    "run_id": "4a78715600704622b6ab6c10e2918a50"
   },
   "foum-el-oued": {
     "model_name": "load-foum-el-oued",
-    "version": "1",
+    "version": "5",
     "model": "ridge",
     "mape": 14.9421,
-    "run_id": "e25335ae65bf4a8c88631dfb46cafeb0"
+    "run_id": "f43a5b8b601e4d0a84a1f5bb636f7c68"
   },
   "marrakech": {
     "model_name": "load-marrakech",
-    "version": "1",
+    "version": "5",
     "model": "flaml",
-    "mape": 8.8329,
-    "run_id": "f0a2a38f7ee84b06aace3df14fd230be"
+    "mape": 8.738,
+    "run_id": "73cae420a6ce4218ac186590f10ec031"
   }
 }
