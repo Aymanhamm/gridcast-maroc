@@ -25,13 +25,13 @@ Elles sont listées ci-dessous dans l'ordre conseillé.
 | # | Tâche | Guide | Durée | Livrable |
 |---|---|---|---|---|
 | A | **Orange** : exploration et Test & Score | [02](02_orange_eda.md) | 1 h | **`orange/eda_gridcast.ows`** + captures |
-| B | **MLflow UI** : runs, registre, historique d'alias (dont ceux du simulateur) | [04](04_mlflow_ui.md) | 30 min | captures |
-| C | **Prefect UI** : deployments, runs, artefact `gates-report` | [05](05_prefect_ui.md) | 20 min | captures |
+| B | **MLflow UI** : captures déjà faites (`docs/captures/web/mlflow_*.png`) ; parcours l'UI pour savoir la montrer | [04](04_mlflow_ui.md) | 20 min | — |
+| C | **Prefect UI** : captures déjà faites (`docs/captures/web/prefect_*.png`) ; parcours les runs et l'artefact `gates-report` | [05](05_prefect_ui.md) | 15 min | — |
 | D | **Kubernetes** : rejouer la démo et faire les captures | [09](09_demo_kubernetes.md) | 30 min | captures |
-| E | **Node-RED** : construire le flow d'alerte de pic, puis l'exporter | [07](07_nodered.md) | 45 min | **`nodered/flows.json`** + captures |
-| F | **Flutter** : émulateur, URL + clé, APK | [08](08_flutter.md) | 45 min | APK + captures |
+| E | **Node-RED** : fait (`nodered/flows.json`). Lance `.\nodered\start.ps1` et clique sur `inject` une fois pour savoir le montrer | [07](07_nodered.md) | 10 min | — |
+| F | **Flutter** : fait (APK + web sur :8081). Configure la clé dans l'app et fais une prévision une fois | [08](08_flutter.md) | 15 min | — |
 | G | **Répétition de la démo** (≥ 2 fois, chronométrée) | [10](10_repetition_demo.md) | 2 × 1 h | temps réels notés |
-| H | **Rapport** | [11](11_plan_rapport.md) | — | rapport |
+| H | **Lire** [`docs/explication_projet.md`](../explication_projet.md) et les notes de l'orateur de `docs/presentation/GridCast_Maroc_soutenance.pptx` | — | 2 h | — |
 | — | (optionnel) KNIME, H2O Flow | [03](03_knime_optionnel.md), [06](06_h2o_flow_optionnel.md) | — | — |
 
 Range les captures dans `docs/captures/NN_nom/`.
