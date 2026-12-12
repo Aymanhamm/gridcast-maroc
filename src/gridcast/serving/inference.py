@@ -3,7 +3,8 @@
 The load of the target day is never read (it is unknown at forecast time): it is blanked
 before the features are computed, so only lags >= 24 h are available, exactly as in training.
 Weather of the target day: stored observations/archive when the history has them (replay of
-the historical datasets), otherwise the Open-Meteo forecast API.
+the historical datasets), otherwise Open-Meteo: the forecast API for recent and future days, the archive
+API for older days (e.g. D+1 of a dataset that ended years ago).
 """
 
 from __future__ import annotations
@@ -108,22 +109,29 @@ def check_history_span(hist: pd.DataFrame, target: date, params: dict) -> None:
 
 
 def target_weather(hist: pd.DataFrame, target: date, lat: float, lon: float, params: dict,
-                   fetch_forecast=None) -> tuple[pd.DataFrame, str]:
+                   fetch_forecast=None, fetch_archive=None, today: date | None = None) -> tuple[pd.DataFrame, str]:
     """Weather for the 24 hours of `target` and its source."""
     idx = pd.date_range(pd.Timestamp(target), periods=24, freq="h")
     stored = hist.reindex(idx)[WEATHER]
     if not stored.isna().any().any():
         return stored, "history"
-    if fetch_forecast is None:
-        from gridcast.data.weather import fetch_forecast
+    today = today or date.today()
+    if (today - target).days > params["open_meteo"]["forecast_max_past_days"]:
+        if fetch_archive is None:
+            from gridcast.data.weather import fetch_archive
+        fetch, source = fetch_archive, "open-meteo-archive"
+    else:
+        if fetch_forecast is None:
+            from gridcast.data.weather import fetch_forecast
+        fetch, source = fetch_forecast, "open-meteo-forecast"
     try:
-        wf = fetch_forecast(lat, lon, target.isoformat(), target.isoformat(), params).set_index("timestamp")
+        wf = fetch(lat, lon, target.isoformat(), target.isoformat(), params).set_index("timestamp")
         wf = wf.reindex(idx)[WEATHER]
     except Exception as exc:  # noqa: BLE001
         raise WeatherUnavailable(f"no weather for {target}: {exc}") from exc
     if wf.isna().any().any():
-        raise WeatherUnavailable(f"incomplete Open-Meteo forecast for {target}")
-    return wf, "open-meteo-forecast"
+        raise WeatherUnavailable(f"incomplete Open-Meteo weather ({source}) for {target}")
+    return wf, source
 
 
 def build_day_features(hist: pd.DataFrame, target: date, weather: pd.DataFrame, params: dict) -> pd.DataFrame:
@@ -207,7 +215,8 @@ def forecast_day(store: ModelStore, history: HistoryStore, params: dict, sid: st
     cfg = params["series"][sid]
     hist = history.series(sid)
     check_history_span(hist, target, params)
-    weather, source = target_weather(hist, target, cfg["lat"], cfg["lon"], params, fetch_forecast)
+    # an injected fetcher (tests, warm-up without network) replaces both Open-Meteo endpoints
+    weather, source = target_weather(hist, target, cfg["lat"], cfg["lon"], params, fetch_forecast, fetch_forecast)
     X = build_day_features(hist, target, weather, params)
     pred = [float(v) for v in lm.model.predict(X)]
     return {"timestamps": list(X.index), "values": pred, "weather_source": source}

@@ -226,3 +226,25 @@ def test_draining_pod_closes_keep_alive_connections(params, history, tmp_path):
     drain.touch()                                          # Kubernetes preStop hook
     r = client.get("/models", headers={"X-API-Key": KEY})
     assert r.status_code == 200 and r.headers["connection"] == "close"
+
+
+def test_target_weather_uses_the_archive_for_old_days_and_the_forecast_for_recent_ones(params):
+    from datetime import date
+
+    from gridcast.serving.inference import target_weather
+
+    hist = pd.DataFrame(columns=["temperature", "humidity", "wind_speed"], dtype=float)
+    calls = []
+
+    def fake(kind):
+        def fetch(lat, lon, start, end, p):
+            calls.append(kind)
+            ts = pd.date_range(start, periods=24, freq="h")
+            return pd.DataFrame({"timestamp": ts, "temperature": 20.0, "humidity": 50.0, "wind_speed": 3.0})
+        return fetch
+
+    today = date(2026, 12, 12)
+    _, src = target_weather(hist, date(2024, 5, 24), 27.1, -13.2, params, fake("forecast"), fake("archive"), today)
+    assert src == "open-meteo-archive" and calls == ["archive"]
+    _, src = target_weather(hist, date(2026, 12, 13), 27.1, -13.2, params, fake("forecast"), fake("archive"), today)
+    assert src == "open-meteo-forecast" and calls == ["archive", "forecast"]

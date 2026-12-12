@@ -17,8 +17,11 @@ insuffisant : il faut 8 jours de charge avant la date), 429 (limite de débit), 
 
 **Inférence** (`src/gridcast/serving/inference.py`) : les features du jour demandé sont reconstruites à partir de
 l'historique horaire ; la charge de ce jour est **effacée** avant le calcul (testé), donc seuls les lags ≥ 24 h servent,
-comme à l'entraînement. Météo : observations stockées si elles existent (rejeu des jeux historiques), sinon l'API
-*forecast* d'Open-Meteo.
+comme à l'entraînement. Météo : observations stockées si elles existent (rejeu des jeux historiques), sinon Open-Meteo :
+API *forecast* pour les jours récents ou futurs, API *archive* pour les jours de plus de
+`open_meteo.forecast_max_past_days` (60) jours, par exemple le J+1 d'un jeu de données terminé
+(`weather_source` : `history`, `open-meteo-forecast` ou `open-meteo-archive`). Sans `date`, `/forecast` prévoit le
+lendemain de la dernière charge mesurée.
 
 ## 2. Sécurité
 

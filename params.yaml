@@ -103,6 +103,8 @@ series:
 open_meteo:
   archive_url: https://archive-api.open-meteo.com/v1/archive
   forecast_url: https://api.open-meteo.com/v1/forecast
+  # the forecast API only serves recent days: older target days (D+1 of a historical dataset) use the archive
+  forecast_max_past_days: 60
   # Open-Meteo variable -> canonical name
   hourly_vars:
     temperature_2m: temperature
