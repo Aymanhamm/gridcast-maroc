@@ -9,6 +9,17 @@ class SeriesRef {
   final String label;
   final String city;
   final String? zone;
+
+  /// series_id used by the API (`tetouan-quads`, `laayoune`, ...).
+  String get id => zone == null ? city : '$city-$zone';
+}
+
+/// Days the API can forecast for one series (GET /models): enough history before, up to D+1.
+class DateRange {
+  DateRange(this.first, this.last);
+  final DateTime first, last;
+
+  bool contains(DateTime d) => !d.isBefore(first) && !d.isAfter(last);
 }
 
 /// The 7 series of params.yaml (city/zone names used by /forecast).
@@ -87,27 +98,49 @@ class GridcastApi {
   final String apiKey;
   final http.Client _client;
 
-  /// Forecast of `date` (YYYY-MM-DD); without date, the API returns D+1 (day after the last observed load).
-  Future<Forecast> forecast(SeriesRef s, {String? date}) async {
-    final uri = Uri.parse(baseUrl.replaceAll(RegExp(r'/+$'), '')).replace(path: '/forecast', queryParameters: {
-      'city': s.city,
-      if (s.zone != null) 'zone': s.zone!,
-      if (date != null && date.isNotEmpty) 'date': date,
-    });
+  Uri _uri(String path, [Map<String, String>? query]) =>
+      Uri.parse(baseUrl.replaceAll(RegExp(r'/+$'), '')).replace(path: path, queryParameters: query);
+
+  Future<http.Response> _get(Uri uri) async {
     final http.Response r;
     try {
       r = await _client.get(uri, headers: {'X-API-Key': apiKey}).timeout(const Duration(seconds: 15));
     } catch (e) {
       throw ApiException(0, 'API injoignable ($uri) : $e');
     }
-    final body = utf8.decode(r.bodyBytes);
     if (r.statusCode != 200) {
+      final body = utf8.decode(r.bodyBytes);
       String detail = body;
       try {
         detail = '${(jsonDecode(body) as Map<String, dynamic>)['detail']}';
       } catch (_) {}
       throw ApiException(r.statusCode, detail);
     }
-    return Forecast.fromJson(jsonDecode(body) as Map<String, dynamic>, servedBy: r.headers['x-served-by'] ?? '');
+    return r;
+  }
+
+  /// Forecastable dates of every series, keyed by series_id (GET /models).
+  Future<Map<String, DateRange>> dateRanges() async {
+    final r = await _get(_uri('/models'));
+    final out = <String, DateRange>{};
+    for (final row in (jsonDecode(utf8.decode(r.bodyBytes)) as Map<String, dynamic>)['series'] as List<dynamic>) {
+      final m = row as Map<String, dynamic>;
+      if (m['first_date'] != null && m['last_date'] != null) {
+        out[m['series_id'] as String] =
+            DateRange(DateTime.parse(m['first_date'] as String), DateTime.parse(m['last_date'] as String));
+      }
+    }
+    return out;
+  }
+
+  /// Forecast of `date` (YYYY-MM-DD); without date, the API returns D+1 (day after the last observed load).
+  Future<Forecast> forecast(SeriesRef s, {String? date}) async {
+    final r = await _get(_uri('/forecast', {
+      'city': s.city,
+      if (s.zone != null) 'zone': s.zone!,
+      if (date != null && date.isNotEmpty) 'date': date,
+    }));
+    return Forecast.fromJson(jsonDecode(utf8.decode(r.bodyBytes)) as Map<String, dynamic>,
+        servedBy: r.headers['x-served-by'] ?? '');
   }
 }

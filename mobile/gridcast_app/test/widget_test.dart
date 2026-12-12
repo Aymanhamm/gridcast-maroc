@@ -53,17 +53,54 @@ void main() {
         throwsA(isA<ApiException>().having((e) => e.status, 'status', 401)));
   });
 
-  testWidgets('forecast screen shows the model version and the peak alert', (tester) async {
+  Map<String, dynamic> models() => {
+        'alias': 'champion',
+        'loaded_at': null,
+        'ready': true,
+        'series': [
+          {'series_id': 'laayoune', 'city': 'laayoune', 'zone': 'total', 'unit': 'A', 'loaded': true,
+            'first_date': '2022-09-23', 'last_date': '2024-05-24'},
+        ],
+      };
+
+  MockClient fakeApi({int forecastStatus = 200}) => MockClient((r) async {
+        if (r.url.path == '/models') return http.Response(jsonEncode(models()), 200);
+        return forecastStatus == 200
+            ? http.Response(jsonEncode(_body(peak: 900)), 200)
+            : http.Response('{"detail":"load history does not cover the 8 days"}', forecastStatus);
+      });
+
+  Future<void> pumpApp(WidgetTester tester, MockClient client) async {
+    tester.view.physicalSize = const Size(1400, 2400);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
     await tester.pumpWidget(GridcastApp(
       initialSettings: settings,
-      apiFactory: (s) => GridcastApi(
-          baseUrl: s.baseUrl,
-          apiKey: s.apiKey,
-          client: MockClient((_) async => http.Response(jsonEncode(_body(peak: 900)), 200))),
+      apiFactory: (s) => GridcastApi(baseUrl: s.baseUrl, apiKey: s.apiKey, client: client),
     ));
+    await tester.pumpAndSettle();
+  }
+
+  test('client reads the forecastable dates from /models', () async {
+    final ranges = await GridcastApi(baseUrl: 'http://api.test', apiKey: 'k', client: fakeApi()).dateRanges();
+    expect(ranges['laayoune']!.first, DateTime(2022, 9, 23));
+    expect(ranges['laayoune']!.last, DateTime(2024, 5, 24));
+  });
+
+  testWidgets('forecast screen shows the available dates, the model version and the peak alert', (tester) async {
+    await pumpApp(tester, fakeApi());
+    expect(find.textContaining('du 23/09/2022 au 24/05/2024'), findsOneWidget);
     await tester.tap(find.byKey(const Key('forecast')));
     await tester.pumpAndSettle();
     expect(find.textContaining('load-laayoune v3'), findsOneWidget);
     expect(find.textContaining('ALERTE'), findsOneWidget);   // 900 vs mean ~517: +74 % > 40 %
+  });
+
+  testWidgets('a date without enough history gives a plain message with the valid dates', (tester) async {
+    await pumpApp(tester, fakeApi(forecastStatus: 422));
+    await tester.tap(find.byKey(const Key('forecast')));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('8 jours précédents'), findsOneWidget);
+    expect(find.textContaining('Dates possibles : du 23/09/2022 au 24/05/2024'), findsOneWidget);
   });
 }

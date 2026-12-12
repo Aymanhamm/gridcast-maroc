@@ -91,7 +91,7 @@ démo (« `/forecast` dans Swagger puis dans Flutter »).
 | `API injoignable (http://localhost:8000/…)` | `localhost` = le téléphone | Utiliser `http://10.0.2.2:8000` |
 | `API injoignable (http://10.0.2.2:8000/…)` | API arrêtée | `make up` ; `curl.exe http://localhost:8000/ready` |
 | `HTTP 503 — model for … not loaded yet` | API en démarrage | Attendre `/ready` = 200 (≈ 40 s) |
-| `HTTP 422 — … does not cover the 8 days before …` | Date hors historique | Laisser la date vide (J+1) ou choisir une date couverte |
+| « Pas assez de mesures avant cette date » | Date hors historique (impossible via le calendrier, qui est limité aux dates valides) | Revenir à J+1 (croix du champ) ; les dates possibles sont affichées sous le champ |
 | `HTTP 429` | Plus de 60 requêtes/min avec la même clé | Attendre une minute |
 | `No supported devices connected` | Émulateur non démarré | Étape 1 ; `adb devices` doit lister `emulator-5554` |
 | Premier `flutter run` très long ou `Gradle task assembleDebug failed` (téléchargement) | Gradle télécharge ses dépendances | Relancer ; vérifier la connexion Internet ; `flutter clean` puis `flutter run` |

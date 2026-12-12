@@ -14,11 +14,11 @@ class LoadChart extends StatelessWidget {
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
     return SizedBox(
-      height: 200,
+      height: 260,
       child: CustomPaint(
         size: Size.infinite,
-        painter: _LoadPainter(points, peakHour, scheme.primary, scheme.error, scheme.outlineVariant,
-            Theme.of(context).textTheme.bodySmall!),
+        painter: _LoadPainter(points, peakHour, scheme.primary, const Color(0xFFC8553D), const Color(0xFFE3E8E5),
+            Theme.of(context).textTheme.bodySmall!.copyWith(color: Colors.black54)),
       ),
     );
   }
@@ -33,38 +33,71 @@ class _LoadPainter extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size size) {
-    if (points.isEmpty) return;
-    const left = 44.0, bottom = 20.0;
-    final w = size.width - left, h = size.height - bottom;
+    if (points.length < 2) return;
+    const left = 48.0, bottom = 22.0, top = 22.0;
+    final w = size.width - left - 8, h = size.height - bottom - top;
     final values = points.map((p) => p.value);
-    final lo = values.reduce(math.min), hi = values.reduce(math.max);
-    final span = (hi - lo).abs() < 1e-9 ? 1.0 : hi - lo;
-    Offset at(int i) => Offset(left + w * i / (points.length - 1), h - h * (points[i].value - lo) / span);
+    final rawLo = values.reduce(math.min), rawHi = values.reduce(math.max);
+    final pad = (rawHi - rawLo).abs() < 1e-9 ? 1.0 : (rawHi - rawLo) * 0.08;
+    final lo = rawLo - pad, hi = rawHi + pad, span = hi - lo;
+    Offset at(int i) =>
+        Offset(left + w * i / (points.length - 1), top + h - h * (points[i].value - lo) / span);
 
     final gridPaint = Paint()
       ..color = grid
       ..strokeWidth = 1;
-    for (final f in [0.0, 0.5, 1.0]) {
-      final y = h - h * f;
-      canvas.drawLine(Offset(left, y), Offset(size.width, y), gridPaint);
+    for (var k = 0; k <= 4; k++) {
+      final f = k / 4, y = top + h - h * f;
+      canvas.drawLine(Offset(left, y), Offset(left + w, y), gridPaint);
       _label(canvas, (lo + span * f).toStringAsFixed(0), Offset(0, y - 7));
     }
-    for (final hour in [0, 6, 12, 18, 23]) {
-      _label(canvas, '${hour}h', Offset(left + w * hour / 23 - 8, h + 4));
+    for (var hour = 0; hour < 24; hour += 3) {
+      final x = left + w * hour / 23;
+      _label(canvas, '${hour}h', Offset(x - 8, top + h + 5));
     }
 
-    final path = Path()..moveTo(at(0).dx, at(0).dy);
+    final linePath = Path()..moveTo(at(0).dx, at(0).dy);
     for (var i = 1; i < points.length; i++) {
-      path.lineTo(at(i).dx, at(i).dy);
+      linePath.lineTo(at(i).dx, at(i).dy);
     }
+    final area = Path.from(linePath)
+      ..lineTo(at(points.length - 1).dx, top + h)
+      ..lineTo(at(0).dx, top + h)
+      ..close();
     canvas.drawPath(
-        path,
+        area,
+        Paint()
+          ..shader = LinearGradient(
+            begin: Alignment.topCenter,
+            end: Alignment.bottomCenter,
+            colors: [line.withValues(alpha: 0.28), line.withValues(alpha: 0.02)],
+          ).createShader(Rect.fromLTWH(left, top, w, h)));
+    canvas.drawPath(
+        linePath,
         Paint()
           ..color = line
           ..style = PaintingStyle.stroke
-          ..strokeWidth = 2.5);
+          ..strokeWidth = 2.5
+          ..strokeJoin = StrokeJoin.round);
+
     final pi = points.indexWhere((p) => p.hour == peakHour);
-    if (pi >= 0) canvas.drawCircle(at(pi), 5, Paint()..color = peak);
+    if (pi >= 0) {
+      final p = at(pi);
+      canvas.drawLine(Offset(p.dx, top), Offset(p.dx, top + h),
+          Paint()
+            ..color = peak.withValues(alpha: 0.35)
+            ..strokeWidth = 1);
+      canvas.drawCircle(p, 6, Paint()..color = Colors.white);
+      canvas.drawCircle(p, 4.5, Paint()..color = peak);
+      final tp = TextPainter(
+          text: TextSpan(
+              text: 'pic ${points[pi].value.toStringAsFixed(0)} · ${peakHour}h',
+              style: text.copyWith(color: peak, fontWeight: FontWeight.w700)),
+          textDirection: TextDirection.ltr)
+        ..layout();
+      final x = (p.dx - tp.width / 2).clamp(left, left + w - tp.width);
+      tp.paint(canvas, Offset(x, math.max(0, p.dy - tp.height - 8)));
+    }
   }
 
   void _label(Canvas canvas, String s, Offset o) {
