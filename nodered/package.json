@@ -1,0 +1,12 @@
+{
+  "name": "gridcast-nodered",
+  "description": "Node-RED user directory of GridCast Maroc: hourly peak alert flow and dashboard (node-red -u nodered)",
+  "version": "1.0.0",
+  "private": true,
+  "node-red": {
+    "settings": {}
+  },
+  "dependencies": {
+    "node-red-dashboard": "^3.6.6"
+  }
+}

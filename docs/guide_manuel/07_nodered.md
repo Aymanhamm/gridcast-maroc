@@ -1,5 +1,9 @@
 # Guide 07 — Node-RED : alerte de pic de charge et tableau de bord
 
+> **Le flow est déjà fourni** : `nodered/flows.json`. Pour le lancer directement :
+> `.\nodered\start.ps1`, puis `http://127.0.0.1:1880` (éditeur) et `http://127.0.0.1:1880/ui` (tableau de bord).
+> Les étapes ci-dessous expliquent comment il est construit : refais-le une fois pour savoir le présenter.
+
 ## 1. Objectif
 Construire **toi-même** dans Node-RED un flow qui interroge l'API GridCast toutes les heures, trouve le pic de la
 prévision J+1, compare ce pic à un seuil et lève une alerte (debug + notification + tableau de bord).
@@ -41,14 +45,17 @@ C'est l'étape 8 de la démo.
    - *Repeat* : **interval**, every **1 hours**.
    - **Done**.
 5. **Nœud `change`** (catégorie *function*), relie `inject` → `change` :
-   - *Name* : `En-tête X-API-Key`
+   - *Name* : `URL + en-tête X-API-Key`
    - Règle 1 : **Set** `msg.headers` to *JSON* `{}`.
    - Règle 2 (**+add**) : **Set** `msg.headers.X-API-Key` to **env variable** `GRIDCAST_API_KEY`.
+   - Règle 3 (**+add**) : **Set** `msg.url` to **J: expression** (JSONata)
+     `$env('GRIDCAST_API_URL') & '/forecast?city=' & city`
    - **Done**.
-   (Ce nœud ajoute la clé sans l'écrire dans le flow : elle ne finira pas dans `flows.json`.)
+   (Ce nœud ajoute la clé et l'URL sans les écrire dans le flow : la clé ne finira pas dans `flows.json`. La syntaxe
+   `{{env.…}}` ne marche pas dans l'URL d'un `http request`, d'où la règle 3.)
 6. **Nœud `http request`** (catégorie *network*), relie `change` → `http request` :
    - *Method* : `GET`
-   - *URL* : `{{env.GRIDCAST_API_URL}}/forecast?city={{city}}`
+   - *URL* : **laisser vide** (l'URL vient de `msg.url`)
    - *Return* : **a parsed JSON object**
    - *Name* : `GET /forecast`
    - **Done**.
@@ -146,7 +153,7 @@ C'est l'étape 8 de la démo.
 | `Error: connect ECONNREFUSED 127.0.0.1:8000` | API arrêtée | `make up` ; `curl.exe http://localhost:8000/ready` |
 | `API 503` | API en démarrage (modèles non chargés) | Attendre `/ready` = 200 |
 | `API 429` | Plus de 60 requêtes/min avec la même clé | Ne pas cliquer `inject` en rafale ; attendre une minute |
-| `Invalid URL` dans `http request` | `GRIDCAST_API_URL` vide | Étape 2 ; l'URL ne doit pas finir par `/` |
+| `getaddrinfo ENOTFOUND forecast` / `Invalid URL` | `GRIDCAST_API_URL` vide, ou `{{env.…}}` utilisé dans l'URL | Étape 2 ; règle 3 de l'étape 5 ; l'URL ne doit pas finir par `/` |
 | `msg.headers.X-API-Key` n'arrive pas | Règle 1 du `change` manquante | `msg.headers` doit d'abord être créé (`{}`) |
 | `node-red` introuvable | Dossier npm global absent du PATH | Rouvrir PowerShell ; sinon `npx node-red` |
 | Pas d'onglet dashboard dans `/ui` | Aucun nœud dashboard déployé avec un *Group* | Étape 9, puis **Deploy** |

@@ -39,3 +39,13 @@ mobile/gridcast_app/.dart_tool/
 
 # Simulator live store (simulator/replay.py)
 /data/live/
+
+# Node-RED runtime files (the flow is nodered/flows.json)
+/nodered/node_modules/
+/nodered/package-lock.json
+/nodered/.config.*.json
+/nodered/.config.*.backup
+/nodered/.flows.json.backup
+/nodered/flows_cred.json
+/nodered/lib/
+/nodered/settings.js

@@ -1,0 +1,325 @@
+[
+    {
+        "id": "gc_flow",
+        "type": "tab",
+        "label": "GridCast - alerte de pic",
+        "disabled": false,
+        "info": "Toutes les heures : GET /forecast (X-API-Key depuis la variable d'environnement GRIDCAST_API_KEY), pic de la prévision J+1, comparaison au seuil GRIDCAST_PEAK_THRESHOLD_PCT (% au-dessus de la moyenne du jour), alerte et tableau de bord. Guide : docs/guide_manuel/07_nodered.md"
+    },
+    {
+        "id": "gc_inject",
+        "type": "inject",
+        "z": "gc_flow",
+        "name": "Toutes les heures",
+        "props": [
+            {
+                "p": "payload"
+            },
+            {
+                "p": "city",
+                "v": "laayoune",
+                "vt": "str"
+            }
+        ],
+        "repeat": "3600",
+        "crontab": "",
+        "once": true,
+        "onceDelay": "2",
+        "topic": "",
+        "payload": "",
+        "payloadType": "date",
+        "x": 140,
+        "y": 120,
+        "wires": [
+            [
+                "gc_headers"
+            ]
+        ]
+    },
+    {
+        "id": "gc_inject_quads",
+        "type": "inject",
+        "z": "gc_flow",
+        "name": "Tétouan Quads (manuel)",
+        "props": [
+            {
+                "p": "payload"
+            },
+            {
+                "p": "city",
+                "v": "tetouan&zone=quads",
+                "vt": "str"
+            }
+        ],
+        "repeat": "",
+        "crontab": "",
+        "once": false,
+        "onceDelay": "0.1",
+        "topic": "",
+        "payload": "",
+        "payloadType": "date",
+        "x": 160,
+        "y": 180,
+        "wires": [
+            [
+                "gc_headers"
+            ]
+        ]
+    },
+    {
+        "id": "gc_headers",
+        "type": "change",
+        "z": "gc_flow",
+        "name": "URL + en-tête X-API-Key",
+        "rules": [
+            {
+                "t": "set",
+                "p": "headers",
+                "pt": "msg",
+                "to": "{}",
+                "tot": "json"
+            },
+            {
+                "t": "set",
+                "p": "headers.X-API-Key",
+                "pt": "msg",
+                "to": "GRIDCAST_API_KEY",
+                "tot": "env"
+            },
+            {
+                "t": "set",
+                "p": "url",
+                "pt": "msg",
+                "to": "$env('GRIDCAST_API_URL') & '/forecast?city=' & city",
+                "tot": "jsonata"
+            }
+        ],
+        "action": "",
+        "property": "",
+        "from": "",
+        "to": "",
+        "reg": false,
+        "x": 390,
+        "y": 140,
+        "wires": [
+            [
+                "gc_http"
+            ]
+        ]
+    },
+    {
+        "id": "gc_http",
+        "type": "http request",
+        "z": "gc_flow",
+        "name": "GET /forecast",
+        "method": "GET",
+        "ret": "obj",
+        "paytoqs": "ignore",
+        "url": "",
+        "tls": "",
+        "persist": false,
+        "proxy": "",
+        "insecureHTTPParser": false,
+        "authType": "",
+        "senderr": false,
+        "headers": [],
+        "x": 590,
+        "y": 140,
+        "wires": [
+            [
+                "gc_peak"
+            ]
+        ]
+    },
+    {
+        "id": "gc_peak",
+        "type": "function",
+        "z": "gc_flow",
+        "name": "Trouver le pic",
+        "func": "// Sortie 1 : résumé du pic (vers le switch) ; sortie 2 : courbe 24 h (vers le graphique).\nif (msg.statusCode !== 200) {\n    node.error(`API ${msg.statusCode} : ${JSON.stringify(msg.payload)}`, msg);\n    node.status({fill: \"red\", shape: \"ring\", text: `HTTP ${msg.statusCode}`});\n    return null;\n}\nconst f = msg.payload;\nconst values = f.forecast.map(p => p.value);\nconst mean = values.reduce((a, b) => a + b, 0) / values.length;\nconst excess = 100 * (f.peak.value - mean) / mean;\nconst threshold = Number(env.get(\"GRIDCAST_PEAK_THRESHOLD_PCT\") || 40);\n\nconst alert = {\n    topic: `Pic ${f.series_id}`,\n    series: f.series_id,\n    date: f.date,\n    peak_hour: f.peak.hour,\n    peak_value: f.peak.value,\n    mean: Math.round(mean * 10) / 10,\n    excess_pct: Math.round(excess * 10) / 10,\n    threshold_pct: threshold,\n    model: `${f.model.name} v${f.model.version}`,\n    payload: `${f.series_id} ${f.date} : pic ${f.peak.value.toFixed(1)} ${f.unit} à ${f.peak.hour} h, `\n           + `+${excess.toFixed(0)} % sur la moyenne (seuil ${threshold} %) — ${f.model.name} v${f.model.version}`\n};\nconst chart = {\n    topic: f.series_id,\n    payload: [{\n        series: [f.series_id],\n        data: [f.forecast.map(p => ({ x: new Date(p.timestamp).getTime(), y: p.value }))],\n        labels: [\"\"]\n    }]\n};\nnode.status({fill: excess > threshold ? \"red\" : \"green\", shape: \"dot\",\n             text: `${f.series_id} pic ${f.peak.hour} h +${excess.toFixed(0)} %`});\nreturn [alert, chart];\n",
+        "outputs": 2,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 780,
+        "y": 140,
+        "wires": [
+            [
+                "gc_switch",
+                "gc_text"
+            ],
+            [
+                "gc_chart"
+            ]
+        ]
+    },
+    {
+        "id": "gc_switch",
+        "type": "switch",
+        "z": "gc_flow",
+        "name": "Pic > seuil ?",
+        "property": "excess_pct",
+        "propertyType": "msg",
+        "rules": [
+            {
+                "t": "gt",
+                "v": "threshold_pct",
+                "vt": "msg"
+            },
+            {
+                "t": "else"
+            }
+        ],
+        "checkall": "false",
+        "repair": false,
+        "outputs": 2,
+        "x": 970,
+        "y": 100,
+        "wires": [
+            [
+                "gc_debug_alert",
+                "gc_toast"
+            ],
+            [
+                "gc_debug_ok"
+            ]
+        ]
+    },
+    {
+        "id": "gc_debug_alert",
+        "type": "debug",
+        "z": "gc_flow",
+        "name": "ALERTE pic",
+        "active": true,
+        "tosidebar": true,
+        "console": true,
+        "tostatus": false,
+        "complete": "payload",
+        "targetType": "msg",
+        "statusVal": "",
+        "statusType": "auto",
+        "x": 1170,
+        "y": 60,
+        "wires": []
+    },
+    {
+        "id": "gc_debug_ok",
+        "type": "debug",
+        "z": "gc_flow",
+        "name": "Pas d'alerte",
+        "active": true,
+        "tosidebar": true,
+        "console": true,
+        "tostatus": false,
+        "complete": "payload",
+        "targetType": "msg",
+        "statusVal": "",
+        "statusType": "auto",
+        "x": 1170,
+        "y": 140,
+        "wires": []
+    },
+    {
+        "id": "gc_toast",
+        "type": "ui_toast",
+        "z": "gc_flow",
+        "position": "top right",
+        "displayTime": "10",
+        "highlight": "red",
+        "sendall": true,
+        "outputs": 0,
+        "ok": "OK",
+        "cancel": "",
+        "raw": false,
+        "className": "",
+        "topic": "",
+        "name": "Notification pic",
+        "x": 1180,
+        "y": 100,
+        "wires": []
+    },
+    {
+        "id": "gc_text",
+        "type": "ui_text",
+        "z": "gc_flow",
+        "group": "gc_group",
+        "order": 1,
+        "width": 12,
+        "height": 1,
+        "name": "Dernier pic",
+        "label": "Dernier pic",
+        "format": "{{msg.payload}}",
+        "layout": "col-center",
+        "className": "",
+        "style": false,
+        "x": 970,
+        "y": 180,
+        "wires": []
+    },
+    {
+        "id": "gc_chart",
+        "type": "ui_chart",
+        "z": "gc_flow",
+        "name": "Prévision J+1",
+        "group": "gc_group",
+        "order": 2,
+        "width": 12,
+        "height": 6,
+        "label": "Prévision J+1 (24 h)",
+        "chartType": "line",
+        "legend": "true",
+        "xformat": "HH:mm",
+        "interpolate": "linear",
+        "nodata": "En attente de la première prévision",
+        "dot": true,
+        "ymin": "",
+        "ymax": "",
+        "removeOlder": 1,
+        "removeOlderPoints": "",
+        "removeOlderUnit": "86400",
+        "cutout": 0,
+        "useOneColor": false,
+        "useUTC": false,
+        "colors": [
+            "#0b6e4f",
+            "#aec7e8",
+            "#ff7f0e",
+            "#2ca02c",
+            "#98df8a",
+            "#d62728",
+            "#ff9896",
+            "#9467bd",
+            "#c5b0d5"
+        ],
+        "outputs": 1,
+        "useDifferentColor": false,
+        "className": "",
+        "x": 980,
+        "y": 220,
+        "wires": [
+            []
+        ]
+    },
+    {
+        "id": "gc_group",
+        "type": "ui_group",
+        "name": "Alertes",
+        "tab": "gc_tab",
+        "order": 1,
+        "disp": true,
+        "width": 12,
+        "collapse": false,
+        "className": ""
+    },
+    {
+        "id": "gc_tab",
+        "type": "ui_tab",
+        "name": "GridCast",
+        "icon": "dashboard",
+        "order": 1,
+        "disabled": false,
+        "hidden": false
+    }
+]
