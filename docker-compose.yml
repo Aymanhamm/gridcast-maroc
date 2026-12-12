@@ -20,7 +20,7 @@ services:
       GRIDCAST_MLFLOW_TRACKING_URI: http://mlflow:5000
       GRIDCAST_API_KEY_HASHES: ${GRIDCAST_API_KEY_HASHES:?set it in .env (scripts/gen_api_key.py)}
       GRIDCAST_RATE_LIMIT: ${GRIDCAST_RATE_LIMIT:-60/minute}
-      GRIDCAST_CORS_ORIGINS: ${GRIDCAST_CORS_ORIGINS:-http://localhost:1880}
+      GRIDCAST_CORS_ORIGINS: ${GRIDCAST_CORS_ORIGINS:-http://localhost:1880,http://localhost:8081}
     volumes:
       # live load history and drift report (written by the simulator / drift_check)
       - ./data/processed/hourly.parquet:/app/data/processed/hourly.parquet:ro
@@ -48,6 +48,15 @@ services:
       retries: 5
     restart: unless-stopped
     mem_limit: 1g
+
+  web:
+    # Flutter web build of the mobile app (make web-build), same code as the Android app
+    image: nginx:1.27-alpine
+    ports: ["8081:80"]
+    volumes: ["./mobile/gridcast_app/build/web:/usr/share/nginx/html:ro"]
+    profiles: ["web"]
+    restart: unless-stopped
+    mem_limit: 64m
 
   prefect-worker:
     image: gridcast/prefect-worker:latest

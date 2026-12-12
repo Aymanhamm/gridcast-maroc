@@ -1,12 +1,13 @@
 // API URL, API key and peak alert threshold, stored on the device (shared_preferences).
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:shared_preferences/shared_preferences.dart';
 
 class AppSettings {
   AppSettings({required this.baseUrl, required this.apiKey, required this.alertThresholdPct});
 
-  /// 10.0.2.2 is the host machine seen from the Android emulator (docker-compose API on port 8000;
-  /// use :8090 for the Kubernetes NodePort).
-  static const defaultBaseUrl = 'http://10.0.2.2:8000';
+  /// Web: the API on this machine. Android emulator: 10.0.2.2 is the host machine (docker-compose API on
+  /// port 8000; use :8090 for the Kubernetes NodePort).
+  static String get defaultBaseUrl => kIsWeb ? 'http://localhost:8000' : 'http://10.0.2.2:8000';
 
   final String baseUrl;
   final String apiKey;

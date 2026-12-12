@@ -190,7 +190,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
               key: const Key('url'),
               controller: _url,
               decoration: const InputDecoration(
-                  labelText: 'URL de l\'API', helperText: 'Émulateur : http://10.0.2.2:8000 (Docker) ou :8090 (kind)')),
+                  labelText: 'URL de l\'API', helperText: 'Web : http://localhost:8000 · émulateur : http://10.0.2.2:8000 (:8090 = kind)')),
           TextField(
               key: const Key('apikey'),
               controller: _key,

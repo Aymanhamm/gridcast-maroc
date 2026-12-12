@@ -62,6 +62,16 @@ démo (« `/forecast` dans Swagger puis dans Flutter »).
     ```
     ✅ Tu dois voir : `Success`, puis l'icône *GridCast Maroc* dans la liste des applications.
 
+11. **Version web (même code)** : construis-la et sers-la avec nginx (service `web` de docker-compose) :
+    ```powershell
+    cd D:\PROJECTS\gridcast-maroc
+    make web-build                  # flutter build web --release (≈ 1 min)
+    make web-up                     # http://localhost:8081
+    ```
+    ✅ Tu dois voir : la même application dans le navigateur. Dans ⚙ l'URL par défaut est `http://localhost:8000`
+    (le navigateur tourne sur le PC) ; colle la clé, puis **Prévoir**. L'API autorise cette origine (CORS
+    `http://localhost:8081` dans `.env` / `GRIDCAST_CORS_ORIGINS`).
+
 ## 4. Vérification finale
 - `flutter test` : 3 tests passés.
 - L'app affiche une prévision avec la version du modèle, et l'alerte de pic s'allume quand le seuil est bas.
@@ -86,6 +96,9 @@ démo (« `/forecast` dans Swagger puis dans Flutter »).
 | `No supported devices connected` | Émulateur non démarré | Étape 1 ; `adb devices` doit lister `emulator-5554` |
 | Premier `flutter run` très long ou `Gradle task assembleDebug failed` (téléchargement) | Gradle télécharge ses dépendances | Relancer ; vérifier la connexion Internet ; `flutter clean` puis `flutter run` |
 | `Cleartext HTTP traffic not permitted` | Manifest modifié | `android:usesCleartextTraffic="true"` doit rester dans `android/app/src/main/AndroidManifest.xml` |
+| `Could not close incremental caches` (Kotlin) | Projet sur D:, cache Pub sur C: | Déjà corrigé : `kotlin.incremental=false` dans `android/gradle.properties` |
+| Premier `flutter build apk` très long (≈ 1 h) | Gradle télécharge NDK, Build-Tools, plateforme Android | Une seule fois ; ne pas lancer l'émulateur et Docker en même temps la première fois |
+| App web : `API injoignable` / erreur CORS | Origine `http://localhost:8081` non autorisée | `GRIDCAST_CORS_ORIGINS` dans `.env`, puis `docker compose up -d api` |
 
 ## 7. Ce que tu dois savoir expliquer à la soutenance
 1. **Comment l'app s'authentifie-t-elle ?** Elle envoie l'en-tête `X-API-Key` ; l'API compare l'empreinte SHA-256 de la clé

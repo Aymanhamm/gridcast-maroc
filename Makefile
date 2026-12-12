@@ -14,7 +14,7 @@ DVC := $(PY) -m dvc
 # Rich console output (Prefect) needs UTF-8 on Windows
 export PYTHONUTF8 := 1
 
-.PHONY: help setup ingest repro push pull test register gates promote retrain drift mlflow-up mlflow-ui mlflow-ui-archive up down logs prefect-server prefect-deploy prefect-worker k8s-all k8s-status k8s-release k8s-broken k8s-rollback k8s-down load-test sim-init sim-bootstrap sim-step sim-heatwave sim-status sim-reset
+.PHONY: help setup ingest repro push pull test register gates promote retrain drift mlflow-up mlflow-ui mlflow-ui-archive up down logs prefect-server prefect-deploy prefect-worker k8s-all k8s-status k8s-release k8s-broken k8s-rollback k8s-down load-test sim-init sim-bootstrap sim-step sim-heatwave sim-status sim-reset web-build web-up
 
 help:
 	@echo setup   - create .venv (Python 3.12) and install requirements
@@ -27,6 +27,7 @@ help:
 	@echo retrain - run the Prefect retrain flow locally (FORCE=1 to force training)
 	@echo drift   - run the Prefect drift_check flow locally
 	@echo sim-init / sim-bootstrap / sim-step [WEEKS=1] / sim-heatwave [WEEKS=2] / sim-status / sim-reset - drift simulator
+	@echo web-build / web-up - Flutter web app (same code as Android) on http://localhost:8081
 	@echo mlflow-up      - MLflow server (docker) on http://localhost:5000, needed by repro/retrain
 	@echo up / down / logs - full docker-compose stack (mlflow, api, prefect-server, prefect-worker)
 	@echo prefect-server - Prefect server and UI on http://127.0.0.1:4200
@@ -72,6 +73,13 @@ drift:
 	$(PY) flows/drift_check.py
 
 # --- drift simulator (production replay of 2017, simulator/replay.py; settings: params.yaml > simulator)
+# --- Flutter web client (same app as Android) on http://localhost:8081
+web-build:
+	cd mobile/gridcast_app && flutter build web --release
+
+web-up:
+	docker compose --profile web up -d web
+
 sim-init:
 	$(PY) simulator/replay.py init
 
