@@ -51,7 +51,8 @@ d'analyse du rapport et une comparaison « no-code » qui recoupe les résultats
 ### C. Exploration
 7. **Data Table** : relie *Select Rows → Data Table*. Ouvre-le.
    ✅ Tu dois voir : 8 568 lignes, colonnes colorées par rôle (target en dernier).
-8. **Feature Statistics** : relie *Select Rows → Feature Statistics*.
+8. **Column Statistics** (nom dans les versions récentes d'Orange ; s'appelait **Feature Statistics** avant) :
+   relie *Select Rows → Column Statistics*.
    ✅ Tu dois voir : une ligne par variable avec moyenne, dispersion, min, max et % de valeurs manquantes (0 %).
 9. **Distributions** : relie *Select Rows → Distributions*. Choisis **Variable : load**, **Split by : is_weekend**,
    coche **Stack columns**. Fais une 2ᵉ capture avec **Split by : is_ramadan**.
@@ -101,7 +102,7 @@ d'analyse du rapport et une comparaison « no-code » qui recoupe les résultats
 | # | Capture | À interpréter dans le rapport |
 |---|---|---|
 | 1 | Le workflow complet dans le canevas | Architecture de l'analyse, séparation EDA / modélisation |
-| 2 | Feature Statistics | Ordres de grandeur, absence de valeurs manquantes après nettoyage |
+| 2 | Column Statistics (ex-Feature Statistics) | Ordres de grandeur, absence de valeurs manquantes après nettoyage |
 | 3 | Distributions de `load` split par `is_weekend` | Charge plus faible le week-end ? Écart en % |
 | 4 | Distributions split par `is_ramadan` | Effet du Ramadan (décalage des usages vers la nuit) |
 | 5 | Scatter `temperature` vs `load` | Relation non linéaire (chauffage / climatisation) ; justifie des modèles non linéaires |
@@ -136,3 +137,8 @@ d'analyse du rapport et une comparaison « no-code » qui recoupe les résultats
 
 ## 8. Fichier à sauvegarder
 `orange/eda_gridcast.ows` (commité dans Git : c'est un petit fichier XML). Captures dans `docs/captures/02_orange/`.
+
+Noms attendus par la présentation (diapositives Orange) : `01_workflow.png`, `05_scatter_temperature.png`,
+`06_scatter_lag24.png`, `07_profil_horaire.png`, `08_correlations.png`, `09_test_and_score.png`. Une fois ces fichiers
+en place, la présentation peut être régénérée (`docs/presentation/source/`), ou les captures collées dans PowerPoint
+à la place des cadres « Capture Orange à insérer ».

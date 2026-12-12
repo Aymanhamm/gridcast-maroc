@@ -1,0 +1,12 @@
+{
+  "name": "gridcast-deck",
+  "private": true,
+  "description": "Generator of docs/presentation/GridCast_Maroc_soutenance.pptx",
+  "dependencies": {
+    "pptxgenjs": "^4.0.1",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "react-icons": "^5.7.0",
+    "sharp": "^0.35.6"
+  }
+}

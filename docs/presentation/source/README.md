@@ -1,0 +1,19 @@
+# Générateur de la présentation
+
+`build_deck.js` produit `../GridCast_Maroc_soutenance.pptx` à partir des chiffres du projet et des captures de
+`docs/captures/` (web, android, 02_orange). Une capture Orange absente est remplacée par un cadre « Capture Orange à
+insérer » avec le nom de fichier attendu.
+
+Captures Orange attendues dans `docs/captures/02_orange/` (PNG, de préférence 1440 × 900) :
+`01_workflow.png`, `05_scatter_temperature.png`, `06_scatter_lag24.png`, `07_profil_horaire.png`,
+`08_correlations.png`, `09_test_and_score.png`.
+
+Reconstruction (Node 20+) :
+```powershell
+cd docs\presentation\source
+npm install
+$env:PPTX_SKILL = "<dossier du skill pptx contenant scripts\apply_theme.js>"
+node build_deck.js
+powershell -File render.ps1 -Deck <chemin absolu du .pptx> -OutDir <dossier d'images>   # contrôle visuel via PowerPoint
+```
+Sans reconstruire, on peut aussi coller les captures directement dans PowerPoint à la place des cadres.

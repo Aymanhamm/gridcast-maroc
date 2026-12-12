@@ -185,7 +185,7 @@ Un **worker** dans un conteneur (work pool `gridcast-pool`) exécute les runs.
 | Endpoint | Rôle |
 |---|---|
 | `GET /forecast?city=&zone=&date=` | 24 valeurs horaires, pic, version du modèle, source météo (sans `date` : J+1) |
-| `GET /models` | champions chargés et leurs versions |
+| `GET /models` | champions chargés, leurs versions et les dates prévisibles de chaque série |
 | `GET /health` | le processus vit (sonde *liveness*) |
 | `GET /ready` | les 7 modèles sont chargés **et préchauffés** (sonde *readiness*) |
 | `GET /metrics` | métriques Prometheus |
@@ -304,10 +304,16 @@ compteurs envoyaient les données en direct :
 
 ### Application Flutter (`mobile/gridcast_app/`) — Android **et** web
 **Flutter** (Google, langage Dart) produit une application Android, iOS, web ou desktop à partir du **même code**.
-- **Écran principal** : choix de la série, date (vide = J+1), bouton « Prévoir ». L'écran affiche ensuite :
-  - la courbe des 24 h avec le pic en rouge ;
-  - la version du modèle et le pod qui a répondu ;
+- **Écran principal** : choix de la série et du jour (J+1 par défaut, ou un jour choisi dans un calendrier limité aux
+  dates valides, que l'application lit sur `GET /models`), bouton « Prévoir ». L'écran affiche ensuite :
+  - quatre indicateurs : pic (et son heure), moyenne, creux, écart pic / moyenne ;
+  - la courbe des 24 h avec le pic marqué, puis le détail des 24 valeurs ;
+  - la version du modèle, la source météo et le pod qui a répondu ;
   - une **alerte de pic** si le pic dépasse la moyenne du jour de plus de X %.
+- **Dates valides** : il faut les 8 jours de mesures qui précèdent le jour prévu. Tétouan : 09/01/2017 → 31/12/2017 ;
+  Laâyoune, Boujdour, Foum El Oued : 23/09/2022 → 24/05/2024 ; Marrakech : 18/01/2023 → 09/01/2024. En production,
+  la borne de fin avance chaque jour avec les nouvelles mesures.
+- **Erreurs expliquées** : clé invalide, API éteinte, date sans historique… chacune avec ce qu'il faut faire.
 - **Réglages** : URL de l'API, clé et seuil, stockés sur l'appareil.
 - **Android** : APK, émulateur (`10.0.2.2` = le PC vu depuis l'émulateur).
 - **Web** : `http://localhost:8081` (service `web` de docker-compose).
@@ -337,13 +343,13 @@ tableau de bord : `http://127.0.0.1:1880/ui`.
 
 ## 15. Tests et qualité
 
-- **45 tests pytest**, sur ces thèmes :
+- **47 tests pytest**, sur ces thèmes :
   - nettoyage et variables (dont l'absence de fuite) ;
   - modèles et gates ;
   - dérive ;
   - API (codes d'erreur, préchauffage sans réseau, drainage, météo archive ou forecast) ;
   - simulateur.
-- **3 tests Flutter**.
+- **5 tests Flutter** (client, dates valides, message d'erreur, alerte de pic).
 - **Tests de charge** pendant les déploiements Kubernetes.
 
 ---
@@ -363,6 +369,13 @@ tableau de bord : `http://127.0.0.1:1880/ui`.
 ---
 
 ## 17. Questions probables du jury (avec réponses courtes)
+
+0. **Est-ce utilisable dans la vraie vie, au jour le jour ?** Oui. Chaque jour, les mesures de la veille arrivent
+   (compteurs / SCADA du gestionnaire de réseau), l'API les lit automatiquement, prévoit demain avec la **prévision
+   météo** Open-Meteo, Prefect contrôle la dérive chaque jour et réentraîne chaque semaine, et un nouveau modèle n'est
+   servi que s'il est meilleur, sans coupure. Le simulateur prouve ce fonctionnement en rejouant 2017 comme un flux réel
+   (canicule → dérive détectée → réentraînement → promotion). Pour la mise en service, on remplace le simulateur par un
+   connecteur vers les compteurs ; le reste ne change pas.
 
 1. **Pourquoi MAPE ?** Lisible en %, comparable entre séries d'unités différentes. Limite : instable si la charge est
    proche de 0 ; on suit aussi RMSE et l'erreur sur le pic.
