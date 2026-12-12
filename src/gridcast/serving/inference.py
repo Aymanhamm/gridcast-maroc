@@ -98,6 +98,16 @@ def next_day(hist: pd.DataFrame) -> date:
     return (last + pd.to_timedelta(1, unit="h")).date()
 
 
+def date_range(hist: pd.DataFrame, params: dict) -> tuple[date, date] | None:
+    """Days the API can forecast: the first day with `history_days` of load before it, up to D+1.
+    In production the upper bound moves forward every day, as new measurements arrive."""
+    load = hist[TARGET].dropna()
+    if load.empty:
+        return None
+    first = (load.index.min() + pd.to_timedelta(int(params["serving"]["history_days"]), unit="D")).ceil("D")
+    return first.date(), next_day(hist)
+
+
 def check_history_span(hist: pd.DataFrame, target: date, params: dict) -> None:
     """Cheap check before any weather call: the stored load must cover the days before `target`."""
     days = int(params["serving"]["history_days"])

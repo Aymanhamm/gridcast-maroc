@@ -150,6 +150,17 @@ def test_models_lists_every_series(params, history):
     assert all(s["loaded"] and s["model"]["version"] == "4" for s in body["series"])
 
 
+def test_models_gives_the_forecastable_dates_and_they_are_exact(params, history):
+    """History 2023-01-01 .. 2023-01-31 23:00, history_days = 8: first day 2023-01-09, last 2023-02-01 (D+1)."""
+    client = make_client(params, history)
+    row = next(s for s in client.get("/models", headers={"X-API-Key": KEY}).json()["series"]
+               if s["series_id"] == "laayoune")
+    assert (row["first_date"], row["last_date"]) == ("2023-01-09", "2023-02-01")
+    h = {"X-API-Key": KEY}
+    assert client.get("/forecast", params={"city": "laayoune", "date": "2023-01-09"}, headers=h).status_code == 200
+    assert client.get("/forecast", params={"city": "laayoune", "date": "2023-01-08"}, headers=h).status_code == 422
+
+
 def test_metrics_endpoint(params, history):
     client = make_client(params, history)
     client.get("/forecast", params={"city": "laayoune", "date": "2023-01-25"}, headers={"X-API-Key": KEY})

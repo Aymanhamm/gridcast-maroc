@@ -5,7 +5,7 @@
 | Méthode et chemin | Auth | Rôle |
 |---|---|---|
 | `GET /forecast?city=&zone=&date=` | `X-API-Key` | 24 valeurs horaires du jour `date` (J+1), version du modèle, pic, source météo |
-| `GET /models` | `X-API-Key` | champion chargé pour chaque série (nom, version, type, MAPE de backtest, `train_end`) |
+| `GET /models` | `X-API-Key` | champion chargé pour chaque série (nom, version, type, MAPE de backtest, `train_end`) et dates prévisibles `first_date` → `last_date` (8 jours d'historique avant, jusqu'à J+1) |
 | `GET /health` | — | *liveness* : le processus répond ; renvoie aussi le tag de l’image et le nom du pod |
 | `GET /ready` | — | *readiness* : **503** tant que les champions ne sont pas chargés depuis le registre et préchauffés, puis 200 |
 | `GET /metrics` | — | format Prometheus |

@@ -47,6 +47,9 @@ class SeriesModels(BaseModel):
     loaded: bool
     model: ModelInfo | None = None
     error: str | None = None
+    first_date: date | None = Field(None, description="First day that can be forecast (enough load history)")
+    last_date: date | None = Field(None, description="Last day that can be forecast: D+1, the day after "
+                                   "the last observed load")
 
 
 class ModelsResponse(BaseModel):

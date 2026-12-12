@@ -1,7 +1,7 @@
 """GridCast Maroc forecasting API.
 
 GET /forecast?city=&zone=&date=   24 hourly values for `date` (D+1), with the model version  [X-API-Key]
-GET /models                       champion model of every series                              [X-API-Key]
+GET /models                       champion model and forecastable dates of every series      [X-API-Key]
 GET /health                       liveness
 GET /ready                        readiness: 503 until the champions are loaded from the registry
 GET /metrics                      Prometheus metrics
@@ -34,7 +34,7 @@ from api.security import rate_limit_key, require_api_key
 from api.settings import Settings
 from gridcast.config import load_params, project_path
 from gridcast.serving.inference import (HistoryStore, InsufficientHistory, ModelStore, UnknownSeries,
-                                        WeatherUnavailable, forecast_day, next_day,
+                                        WeatherUnavailable, date_range, forecast_day, next_day,
                                         resolve_series)
 
 log = logging.getLogger("gridcast.api")
@@ -111,7 +111,7 @@ def create_app(settings: Settings | None = None, store: ModelStore | None = None
     app.add_exception_handler(RateLimitExceeded, _rate_limit_exceeded_handler)
     if settings.cors_list():
         app.add_middleware(CORSMiddleware, allow_origins=settings.cors_list(), allow_methods=["GET"],
-                           allow_headers=["X-API-Key", "Content-Type"])
+                           allow_headers=["X-API-Key", "Content-Type"], expose_headers=["X-Served-By"])
 
     hostname = socket.gethostname()   # pod name in Kubernetes
     drain_file = Path(settings.drain_file)
@@ -158,9 +158,14 @@ def create_app(settings: Settings | None = None, store: ModelStore | None = None
         rows = []
         for sid, cfg in params["series"].items():
             lm = store.models.get(sid)
+            try:
+                span = date_range(history.series(sid), params)
+            except Exception:   # noqa: BLE001 - a missing history must not hide the model list
+                span = None
             rows.append(SeriesModels(series_id=sid, city=cfg["city"], zone=cfg["zone"], unit=cfg["unit"],
                                      loaded=lm is not None, model=_model_info(lm) if lm else None,
-                                     error=store.errors.get(sid)))
+                                     error=store.errors.get(sid),
+                                     first_date=span[0] if span else None, last_date=span[1] if span else None))
         return ModelsResponse(alias=store.alias, loaded_at=store.loaded_at, ready=is_ready(), series=rows)
 
     @app.get("/forecast", response_model=ForecastResponse, tags=["forecast"],
