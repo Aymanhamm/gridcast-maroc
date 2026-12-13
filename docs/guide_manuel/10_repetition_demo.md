@@ -20,7 +20,9 @@ Les budgets sont dans `params.yaml > demo.budget_min`. `python scripts/demo.py -
 
 ## 2. Prérequis
 - Guides 00 à 09 faits ; guide 07 (flow Node-RED) et guide 08 (app Flutter) au moins une fois.
-- 16 Go de RAM : ferme navigateur superflu, IDE, Teams… Docker Desktop lancé.
+- 16 Go de RAM : ferme navigateur superflu, IDE, Teams… Docker Desktop lancé. **Arrête les conteneurs des autres
+  projets** (`docker ps` : Spark, Kafka, Jupyter, MinIO…) : à la répétition, avec eux + kind + H2O, la JVM d'H2O a manqué
+  de mémoire (`hs_err_pid*.log`). Depuis, un candidat de benchmark qui plante est ignoré et le réentraînement continue.
 - **Préparation la veille (≈ 45 min, hors chrono)**, dans une fenêtre PowerShell à la racine du projet :
   ```powershell
   cd D:\PROJECTS\gridcast-maroc
@@ -40,10 +42,12 @@ Les budgets sont dans `params.yaml > demo.budget_min`. `python scripts/demo.py -
   Swagger `:8000/docs`, Node-RED `:1880` et `:1880/ui`.
 
 ## 3. Étapes
-1. **DVC** — `python scripts/demo.py 1`
-   ✅ Tu dois voir : `Data and pipelines are up to date` ou des `Stage '...' didn't change, skipping`, puis le DAG
+1. **DVC** — `python scripts/demo.py 1` (`dvc status` puis `dvc dag`, ≈ 40 s)
+   ✅ Tu dois voir : `train: changed params` (le rejeu a avancé `train.cutoff` : de nouvelles données sont arrivées), les
+   autres étapes absentes de `dvc status` (données et features à jour), puis le DAG
    `clean → weather → prepare → features → train → evaluate`. Dis : « chaque sortie est liée au code, aux paramètres et aux
-   données qui l'ont produite ; rien n'est recalculé sans raison. »
+   données qui l'ont produite ; DVC sait exactement quoi recalculer, et seulement ça. » Ne lance pas `make repro` ici :
+   il réentraînerait (≈ 20 min).
 2. **Prefect et MLflow** — `python scripts/demo.py 2`
    ✅ Tu dois voir : le flow `drift_check` en `Completed` avec `No drift detected` (semaine normale). Montre dans Prefect
    le run `retrain` de la préparation (≈ 20 min ; tâches `dvc repro train`, `register-challengers`, `quality-gates`,
@@ -122,3 +126,27 @@ l'historique (c'est voulu : il trace les promotions de la démo).
 
 ## 8. Fichier à sauvegarder
 Rien de nouveau à commiter. Note tes temps réels par étape dans le tableau du §1 (pour le rapport, section Bilan).
+
+## 9. Répétition complète du 13/12/2026 — temps mesurés
+Faite de bout en bout sur ce PC (i5, 16 Go), Docker + kind, avec d'autres conteneurs Docker actifs.
+
+| Étape | Temps mesuré | Résultat |
+|---|---|---|
+| Préparation : reset + `sim-init` | 1 min | `clock = 2017-10-01` |
+| Préparation : `make retrain` | **23 min** | champions entraînés jusqu'au 2017-09-30 |
+| Préparation : `sim-bootstrap`, `sim-step`, restart API | 2 min | `@champion -> v8 (trained until 2017-09-30 23:00:00)` |
+| Préparation : `make k8s-all` (build des 3 images + cluster) | **12 min** | 2 pods v1 prêts |
+| 1. DVC (`dvc status` + DAG) | 0,6 min | `train` seul à refaire |
+| 2. Prefect / MLflow, `drift_check` | 1,2 min | `No drift detected` |
+| 3. Prévision API | 0,1 min | 24 valeurs pour le 2017-10-08, modèle v8 |
+| 4. Vague de chaleur + dérive | 1,3 min | `Drift detected for ['tetouan-quads', 'tetouan-boussafou']` |
+| 5. Réentraînement + gates | **17 à 38 min** | 1ʳᵉ répétition : gates passées, `Promoted: {'tetouan-quads': '7'}` |
+| 6. Rolling update sous charge | 3,3 à 3,7 min | `RESULT: PASS - 0 failed request(s)`, réponses v1 puis v2 |
+| 7. Image cassée + rollback | 1,7 min | pod `broken` jamais prêt, retour en v2 |
+| 8. Node-RED | 0,5 min | inject + tableau de bord `/ui` |
+
+Total à l'écran (hors réentraînement) : **≈ 10 min**. Problèmes trouvés par la répétition et corrigés dans le code :
+port 8090 pris par un autre projet (kind passe sur **8095**) ; `k8s-rollback` après `k8s-broken` annulait le rollback
+(rollback désormais idempotent) ; connexion MLflow coupée pendant un long entraînement (création de run réessayée) ;
+JVM H2O à court de RAM (candidat de benchmark ignoré au lieu d'arrêter tout le réentraînement) ; étape 1 qui
+réentraînait (remplacée par `dvc status`).

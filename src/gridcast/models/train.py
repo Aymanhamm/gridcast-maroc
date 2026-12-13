@@ -84,14 +84,24 @@ def backtest_series(sid: str, df: pd.DataFrame, params: dict, cols: list[str]):
     for name in enabled_models(params):
         model = make_model(name, params)
         t0 = time.perf_counter()
-        for fold in folds:
-            model.fit(X.iloc[fold.train_idx], y.iloc[fold.train_idx])
-            p = model.predict(X.iloc[fold.test_idx])
-            preds.append(pd.DataFrame({
-                "series_id": sid, "model": name, "fold": fold.label,
-                "timestamp": df["timestamp"].iloc[fold.test_idx].to_numpy(),
-                "y_true": y.iloc[fold.test_idx].to_numpy(), "y_pred": p,
-            }))
+        try:
+            model_preds = []
+            for fold in folds:
+                model.fit(X.iloc[fold.train_idx], y.iloc[fold.train_idx])
+                p = model.predict(X.iloc[fold.test_idx])
+                model_preds.append(pd.DataFrame({
+                    "series_id": sid, "model": name, "fold": fold.label,
+                    "timestamp": df["timestamp"].iloc[fold.test_idx].to_numpy(),
+                    "y_true": y.iloc[fold.test_idx].to_numpy(), "y_pred": p,
+                }))
+        except Exception:
+            if model.servable:
+                raise
+            # A benchmark-only candidate (H2O: its own JVM, the first to die when RAM is short) must not take the whole
+            # retrain down: skip it for this series and keep the servable candidates.
+            log.exception("[%s] benchmark model %s failed: skipped for this series", sid, name)
+            continue
+        preds.extend(model_preds)
         bt_secs = time.perf_counter() - t0
         timings[name] = {"backtest_seconds": bt_secs}
         if model.servable:  # final model on all available data (H2O is benchmark-only)
@@ -158,7 +168,10 @@ def main() -> None:
                         runs["runs"][sid][name] = child.info.run_id
     finally:
         if "h2o" in enabled_models(params):
-            H2OAutoMLModel.shutdown()
+            try:
+                H2OAutoMLModel.shutdown()
+            except Exception:  # the server may already be dead (see backtest_series)
+                log.warning("H2O shutdown failed (server already stopped?)", exc_info=True)
 
     out = project_path(params["train"]["predictions_file"])
     out.parent.mkdir(parents=True, exist_ok=True)

@@ -27,10 +27,10 @@ Elles sont listées ci-dessous dans l'ordre conseillé.
 | A | **Orange** : fait. `orange/eda_gridcast.ows` (16 widgets) et `docs/captures/02_orange/` produits par `orange/build_workflow.py` ; ouvre le `.ows` dans Orange pour savoir le montrer | [02](02_orange_eda.md) | 20 min | — |
 | B | **MLflow UI** : captures déjà faites (`docs/captures/web/mlflow_*.png`) ; parcours l'UI pour savoir la montrer | [04](04_mlflow_ui.md) | 20 min | — |
 | C | **Prefect UI** : captures déjà faites (`docs/captures/web/prefect_*.png`) ; parcours les runs et l'artefact `gates-report` | [05](05_prefect_ui.md) | 15 min | — |
-| D | **Kubernetes** : rejouer la démo et faire les captures | [09](09_demo_kubernetes.md) | 30 min | captures |
+| D | **Kubernetes** : répété 2 fois le 13/12 (rolling update 0 erreur, rollback OK, port **8095**). Refais-le une fois toi-même | [09](09_demo_kubernetes.md) | 30 min | — |
 | E | **Node-RED** : fait (`nodered/flows.json`). Lance `.\nodered\start.ps1` et clique sur `inject` une fois pour savoir le montrer | [07](07_nodered.md) | 10 min | — |
 | F | **Flutter** : fait (APK + web sur :8081). Configure la clé dans l'app et fais une prévision une fois | [08](08_flutter.md) | 15 min | — |
-| G | **Répétition de la démo** (≥ 2 fois, chronométrée) | [10](10_repetition_demo.md) | 2 × 1 h | temps réels notés |
+| G | **Répétition de la démo** : faite 2 fois le 13/12, temps mesurés dans le guide 10 §9. Refais-la **une fois toi-même**, conteneurs des autres projets arrêtés | [10](10_repetition_demo.md) | 1 h | — |
 | H | **Lire** [`docs/explication_projet.md`](../explication_projet.md) et les notes de l'orateur de `docs/presentation/GridCast_Maroc_soutenance.pptx` | — | 2 h | — |
 | — | (optionnel) KNIME, H2O Flow | [03](03_knime_optionnel.md), [06](06_h2o_flow_optionnel.md) | — | — |
 

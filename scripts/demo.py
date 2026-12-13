@@ -26,8 +26,9 @@ KEY = "(Get-Content .secrets\\demo_api_key.txt -Raw).Trim()"
 
 STEPS = {
     1: ("Pipeline de données et d'entraînement reproductible (DVC)",
-        ["make repro", ".venv\\Scripts\\python.exe -m dvc dag"],
-        "dvc.yaml et le DAG ; « Stage ... didn't change, skipping » = tout est à jour (cache DVC)."),
+        [".venv\\Scripts\\python.exe -m dvc status", ".venv\\Scripts\\python.exe -m dvc dag"],
+        "dvc.yaml et le DAG ; dvc status : seul « train » est à refaire, car le rejeu a avancé train.cutoff "
+        "(de nouvelles données sont arrivées) ; données et features inchangées = rien d'autre ne serait recalculé."),
     2: ("Orchestration Prefect et runs MLflow",
         ["make drift"],
         "Flow drift_check en direct : « No drift detected » après la semaine normale. Prefect UI http://localhost:4200 : "

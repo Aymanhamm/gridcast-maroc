@@ -75,3 +75,31 @@ def test_start_run_retries_a_dropped_connection_only(monkeypatch):
     monkeypatch.setattr(mlflow, "start_run", broken)
     with pytest.raises(MlflowException, match="RESOURCE_DOES_NOT_EXIST"):
         train.start_run(wait_s=0)
+
+
+def test_a_crashing_benchmark_model_is_skipped_but_a_servable_one_is_not(monkeypatch):
+    import pytest
+
+    from gridcast.models import train
+
+    params = load_params()
+    params = {**params, "models": {**params["models"], "candidates": ["naive_seasonal", "h2o"]},
+              "backtest": {**params["backtest"], "min_train_months": 1, "max_folds": 1, "min_test_days": 7}}
+    X, y = _features(params, days=75)
+    df = X.assign(load=y, timestamp=X.index).reset_index(drop=True)
+
+    class Dying:
+        def __init__(self, servable):
+            self.servable = servable
+
+        def fit(self, X, y):
+            raise ConnectionError("Local server has died unexpectedly. RIP.")
+
+    real = train.make_model
+    monkeypatch.setattr(train, "make_model", lambda n, p: Dying(False) if n == "h2o" else real(n, p))
+    preds, finals, _, _ = train.backtest_series("s", df, params, list(X.columns))
+    assert set(finals) == {"naive_seasonal"} and set(preds.model) == {"naive_seasonal"}
+
+    monkeypatch.setattr(train, "make_model", lambda n, p: Dying(True))
+    with pytest.raises(ConnectionError):
+        train.backtest_series("s", df, params, list(X.columns))
