@@ -35,6 +35,26 @@ def setup_mlflow(params: dict) -> None:
     mlflow.set_experiment(params["mlflow"]["experiment"])
 
 
+_DROPPED = ("Connection aborted", "RemoteDisconnected", "Connection reset", "ConnectionResetError")
+
+
+def start_run(retries: int = 3, wait_s: float = 2.0, **kwargs):
+    """mlflow.start_run that survives a dropped keep-alive connection.
+
+    After minutes of training without a request, the tracking server may close the idle HTTP connection just as the
+    client reuses it ("Remote end closed connection without response"). Creating a run again is safe: the failed
+    request created nothing. Any other error, or the same one after `retries` attempts, is raised.
+    """
+    for attempt in range(1, retries + 1):
+        try:
+            return mlflow.start_run(**kwargs)
+        except mlflow.exceptions.MlflowException as exc:
+            if attempt == retries or not any(m in str(exc) for m in _DROPPED):
+                raise
+            log.warning("MLflow connection dropped (attempt %d/%d), retrying: %s", attempt, retries, exc)
+            time.sleep(wait_s)
+
+
 def file_md5(path) -> str:
     h = hashlib.md5()
     with open(path, "rb") as fh:
@@ -98,7 +118,7 @@ def main() -> None:
     all_preds, runs = [], {"parent_run_id": None, "runs": {}, "model_uris": {}}
     run_name = f"train-{datetime.now():%Y%m%d-%H%M%S}"
     try:
-        with mlflow.start_run(run_name=run_name) as parent:
+        with start_run(run_name=run_name) as parent:
             runs["parent_run_id"] = parent.info.run_id
             mlflow.set_tags({"stage": "train", "data_md5": file_md5(feats_path)})
             mlflow.log_params({
@@ -117,7 +137,7 @@ def main() -> None:
                 runs["runs"][sid] = {}
                 runs["model_uris"][sid] = {}
                 for name, model in finals.items():
-                    with mlflow.start_run(run_name=f"{sid}/{name}", nested=True) as child:
+                    with start_run(run_name=f"{sid}/{name}", nested=True) as child:
                         mlflow.set_tags({"series_id": sid, "model": name, "unit": cfg["unit"],
                                          "city": cfg["city"], "zone": cfg["zone"],
                                          "servable": str(model.servable).lower(),

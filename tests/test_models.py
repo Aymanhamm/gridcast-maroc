@@ -49,3 +49,29 @@ def test_flaml_predicts_with_a_column_that_was_constant_at_fit_time():
     X2 = X.assign(flag=1)                                   # e.g. is_ramadan in the test fold
     assert len(m.predict(X2)) == 300
     assert list(m.export().feature_names_in_) == ["a", "b", "flag"]
+
+
+def test_start_run_retries_a_dropped_connection_only(monkeypatch):
+    import mlflow
+    import pytest
+    from mlflow.exceptions import MlflowException
+
+    from gridcast.models import train
+
+    calls = {"n": 0}
+
+    def flaky(**kwargs):
+        calls["n"] += 1
+        if calls["n"] < 3:
+            raise MlflowException("API request failed with exception ('Connection aborted.', RemoteDisconnected())")
+        return "run"
+
+    monkeypatch.setattr(mlflow, "start_run", flaky)
+    assert train.start_run(wait_s=0, run_name="x") == "run" and calls["n"] == 3
+
+    def broken(**kwargs):
+        raise MlflowException("RESOURCE_DOES_NOT_EXIST: experiment")
+
+    monkeypatch.setattr(mlflow, "start_run", broken)
+    with pytest.raises(MlflowException, match="RESOURCE_DOES_NOT_EXIST"):
+        train.start_run(wait_s=0)
