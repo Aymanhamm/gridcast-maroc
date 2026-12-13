@@ -1,4 +1,4 @@
-# NodePort 30080, mapped to http://localhost:8090 by k8s/kind-config.yaml
+# NodePort 30080, mapped to http://localhost:8095 by k8s/kind-config.yaml
 apiVersion: v1
 kind: Service
 metadata:

@@ -11,7 +11,7 @@ servi, pod qui a répondu, et **alerte de pic** quand le pic dépasse la moyenne
 | `lib/load_chart.dart` | courbe 24 h (CustomPainter, sans dépendance de graphique) |
 | `test/widget_test.dart` | tests : en-tête de clé, erreurs HTTP, affichage de la version et de l'alerte |
 
-URL depuis l'émulateur Android : `http://10.0.2.2:8000` (API docker-compose) ou `http://10.0.2.2:8090` (Kubernetes).
+URL depuis l'émulateur Android : `http://10.0.2.2:8000` (API docker-compose) ou `http://10.0.2.2:8095` (Kubernetes).
 Sans date, l'API renvoie J+1, c'est-à-dire le lendemain de la dernière mesure ; avec le simulateur, c'est le « demain » du rejeu.
 
 ```powershell

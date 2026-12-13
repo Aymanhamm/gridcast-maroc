@@ -101,7 +101,7 @@ le serveur MLflow de docker-compose.
 
 ```powershell
 make mlflow-up                               # registre MLflow (les pods y chargent les champions)
-make k8s-all                                 # cluster kind + images v1/v2/broken + déploiement -> http://127.0.0.1:8090
+make k8s-all                                 # cluster kind + images v1/v2/broken + déploiement -> http://127.0.0.1:8095
 make load-test DURATION=300                  # dans une 2e fenêtre : test de charge (0 erreur attendue)
 make k8s-release TAG=v2                      # rolling update sans coupure
 make k8s-broken                              # release cassée bloquée par la readiness, puis rollback

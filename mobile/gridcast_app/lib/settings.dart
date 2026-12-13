@@ -6,7 +6,7 @@ class AppSettings {
   AppSettings({required this.baseUrl, required this.apiKey, required this.alertThresholdPct});
 
   /// Web: the API on this machine. Android emulator: 10.0.2.2 is the host machine (docker-compose API on
-  /// port 8000; use :8090 for the Kubernetes NodePort).
+  /// port 8000; use :8095 for the Kubernetes NodePort).
   static String get defaultBaseUrl => kIsWeb ? 'http://localhost:8000' : 'http://10.0.2.2:8000';
 
   final String baseUrl;

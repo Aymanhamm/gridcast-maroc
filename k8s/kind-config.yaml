@@ -1,4 +1,4 @@
-# kind cluster for the GridCast demo: a single node (16 GB laptop), API NodePort 30080 exposed on localhost:8090
+# kind cluster for the GridCast demo: a single node (16 GB laptop), API NodePort 30080 exposed on localhost:8095
 #   kind create cluster --config k8s/kind-config.yaml
 kind: Cluster
 apiVersion: kind.x-k8s.io/v1alpha4
@@ -7,6 +7,6 @@ nodes:
   - role: control-plane
     extraPortMappings:
       - containerPort: 30080   # Service gridcast-api (NodePort)
-        hostPort: 8090
+        hostPort: 8095
         listenAddress: "127.0.0.1"
         protocol: TCP

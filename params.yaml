@@ -216,7 +216,7 @@ kubernetes:                       # Sprint 5 - scripts/k8s.py and scripts/load_t
   container: api
   image: gridcast/api
   tags: [v1, v2, broken]          # v2 = same code, new release tag; broken = readiness never OK (rollback demo)
-  base_url: http://127.0.0.1:8090 # NodePort 30080 mapped by kind (port 8080 is often taken on Windows)
+  base_url: http://127.0.0.1:8095 # NodePort 30080 mapped by kind (8080 and 8090 are often taken on a dev laptop)
   rollout_timeout_s: 240
   broken_timeout_s: 75            # how long to watch the broken release before rolling back
   api_secret: gridcast-api-keys

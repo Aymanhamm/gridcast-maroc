@@ -529,7 +529,7 @@ const cell = (t, fill, color = HEX.dk1, bold = false) => ({ text: t, options: { 
   s = slide("CONTENT", "Kubernetes : déploiement sans coupure",
     "Expliquez le schéma : le Service répartit vers deux pods. Pendant un rolling update, Kubernetes crée un pod v2, attend qu'il soit ready (modèles chargés + préchauffés), puis seulement arrête un pod v1. Le preStop fait répondre Connection: close pendant 10 s pour que les clients se reconnectent ailleurs.");
   box(s, 0.6, 3.0, 2.0, 1.2, "Clients", "load test, Flutter, Node-RED", C.accent4);
-  box(s, 3.2, 3.0, 2.4, 1.2, "Service NodePort", "127.0.0.1:8090", C.text2);
+  box(s, 3.2, 3.0, 2.4, 1.2, "Service NodePort", "127.0.0.1:8095", C.text2);
   arrow(s, 2.6, 3.6, 3.2, 3.6);
   box(s, 6.3, 1.7, 2.6, 1.1, "pod v1", "ready ✓  · preStop drain", C.accent1);
   box(s, 6.3, 3.05, 2.6, 1.1, "pod v1", "ready ✓", C.accent1);

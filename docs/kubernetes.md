@@ -6,14 +6,14 @@ Démo pas à pas : [guide 09](guide_manuel/09_demo_kubernetes.md).
 ## 1. Architecture
 
 ```
-navigateur / load_test.py ──► 127.0.0.1:8090 ──► NodePort 30080 ──► Service gridcast-api ──► pods gridcast-api (×2)
+navigateur / load_test.py ──► 127.0.0.1:8095 ──► NodePort 30080 ──► Service gridcast-api ──► pods gridcast-api (×2)
                                                                                                    │ models:/load-*@champion
                                                      Service mlflow (ExternalName) ──► host.docker.internal:5000 (MLflow, docker-compose)
 ```
 
 | Fichier (`k8s/`) | Objet | Points clés |
 |---|---|---|
-| `kind-config.yaml` | cluster `gridcast` | 1 nœud ; port 30080 publié sur `127.0.0.1:8090` |
+| `kind-config.yaml` | cluster `gridcast` | 1 nœud ; port 30080 publié sur `127.0.0.1:8095` |
 | `namespace.yaml` | Namespace `gridcast` | |
 | `configmap.yaml` | ConfigMap `gridcast-api-config` | URI MLflow, alias, limite de débit, CORS |
 | `secret.example.yaml` | modèle du Secret `gridcast-api-keys` | **non appliqué** : le vrai Secret est créé depuis `.env` par `scripts/k8s.py secret` |

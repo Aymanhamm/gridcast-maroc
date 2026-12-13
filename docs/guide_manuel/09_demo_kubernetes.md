@@ -13,8 +13,8 @@ Déployer l'API GridCast sur un cluster Kubernetes local (kind) avec 2 réplicas
 - `.env` contient `GRIDCAST_API_KEY_HASHES` et `.secrets\demo_api_key.txt` la clé correspondante (guide de l'API,
   `docs/api.md`).
 - Libère de la RAM : `docker compose stop api prefect-worker prefect-server` (garde seulement `mlflow`).
-- Port **8090** libre (le 8080 est souvent pris par un service Windows) :
-  `Get-NetTCPConnection -LocalPort 8090 -State Listen` ne doit rien afficher.
+- Port **8095** libre (le 8080 est souvent pris par un service Windows) :
+  `Get-NetTCPConnection -LocalPort 8095 -State Listen` ne doit rien afficher.
 - **Deux fenêtres PowerShell** dans `D:\PROJECTS\gridcast-maroc`. Prévoir **20 min** pour la préparation (étapes 1-3)
   et **8 min** pour la démo (étapes 4-9).
 
@@ -27,14 +27,14 @@ Déployer l'API GridCast sur un cluster Kubernetes local (kind) avec 2 réplicas
    Durées mesurées : création du cluster ~2 min (≈ 4 min la première fois : téléchargement de `kindest/node`),
    construction des 3 images ~1 min, **chargement dans kind ~6-8 min**, déploiement ~2 min.
    ✅ Tu dois voir à la fin : `deployment "gridcast-api" successfully rolled out`, puis 2 pods `1/1 Running`
-   avec l'image `gridcast/api:v1`, et `API: http://127.0.0.1:8090`.
+   avec l'image `gridcast/api:v1`, et `API: http://127.0.0.1:8095`.
 2. Vérifie l'API à travers Kubernetes :
    ```powershell
-   curl.exe http://127.0.0.1:8090/health
-   curl.exe http://127.0.0.1:8090/ready
+   curl.exe http://127.0.0.1:8095/health
+   curl.exe http://127.0.0.1:8095/ready
    ```
    ✅ Tu dois voir : `"image":"v1"` et un nom de pod `gridcast-api-…` ; puis `{"ready":true,"loaded":7,"expected":7,…}`.
-3. Ouvre `http://127.0.0.1:8090/docs` → **Authorize** → colle la clé de `.secrets\demo_api_key.txt` → `GET /forecast`
+3. Ouvre `http://127.0.0.1:8095/docs` → **Authorize** → colle la clé de `.secrets\demo_api_key.txt` → `GET /forecast`
    avec `city=laayoune`, `date=2024-05-20` → **Execute**.
    ✅ Tu dois voir : 24 valeurs, `"model": {"name": "load-laayoune", "version": …}` et, dans les en-têtes de réponse,
    `x-gridcast-image: v1` et `x-served-by: gridcast-api-…`.
@@ -82,7 +82,7 @@ Déployer l'API GridCast sur un cluster Kubernetes local (kind) avec 2 réplicas
 ## 4. Vérification finale
 - `make k8s-status` : `deployment.apps/gridcast-api 2/2`, image `gridcast/api:v2`, 2 pods `Running`.
 - Les deux tests de charge se terminent par `RESULT: PASS` (0 erreur).
-- `curl.exe http://127.0.0.1:8090/health` renvoie `"image":"v2"`.
+- `curl.exe http://127.0.0.1:8095/health` renvoie `"image":"v2"`.
 
 ## 5. Captures à prendre pour le rapport
 1. `make k8s-status` après le déploiement initial (2 pods v1, Service NodePort 30080).
@@ -90,17 +90,17 @@ Déployer l'API GridCast sur un cluster Kubernetes local (kind) avec 2 réplicas
 3. Sortie de `make k8s-broken` montrant le pod `broken` à `false` et les pods `v2` à `true`.
 4. `kubectl -n gridcast rollout history deployment/gridcast-api`.
 5. Résumé JSON du test de charge (`by_release`, `by_pod`, `latency_ms`, `RESULT: PASS`).
-6. Swagger sur `http://127.0.0.1:8090/docs` avec l'en-tête `x-served-by`.
+6. Swagger sur `http://127.0.0.1:8095/docs` avec l'en-tête `x-served-by`.
 
 ## 6. Erreurs fréquentes et solutions
 | Erreur | Cause | Solution |
 |---|---|---|
-| `ports are not available: … 8090` | Port pris | Changer `hostPort` dans `k8s/kind-config.yaml` **et** `kubernetes.base_url` dans `params.yaml`, puis `make k8s-down` et `make k8s-all` |
+| `ports are not available: … 8095` | Port pris | Changer `hostPort` dans `k8s/kind-config.yaml` **et** `kubernetes.base_url` dans `params.yaml`, puis `make k8s-down` et `make k8s-all` |
 | Pods `0/1` qui restent non prêts, `/ready` : `"loaded":0` | MLflow arrêté ou registre vide | `make mlflow-up` ; vérifier les 7 champions sur `http://localhost:5000` ; `kubectl -n gridcast logs deploy/gridcast-api` |
 | `ErrImageNeverPull` / `ErrImagePull` | Images non chargées dans kind | `.venv\Scripts\python.exe scripts\k8s.py load` |
 | `401` sur `/forecast` | Secret absent ou clé différente de `.env` | `.venv\Scripts\python.exe scripts\k8s.py secret` puis `kubectl -n gridcast rollout restart deployment/gridcast-api` |
 | `OOMKilled` / pods `Pending` | Pas assez de RAM pour Docker | Arrêter les autres conteneurs ; Docker Desktop → 8 Go |
-| Test de charge : `error:ConnectError` partout | Cluster arrêté ou mauvais port | `make k8s-status` ; vérifier `http://127.0.0.1:8090/health` |
+| Test de charge : `error:ConnectError` partout | Cluster arrêté ou mauvais port | `make k8s-status` ; vérifier `http://127.0.0.1:8095/health` |
 | `429` dans le test de charge | Limite de débit | `GRIDCAST_RATE_LIMIT` dans `k8s/configmap.yaml` (600/min par pod) puis `kubectl apply -k k8s/` |
 | La release v2 reste bloquée | Pod v2 jamais prêt | `kubectl -n gridcast describe pod <pod>` (Events) et `logs` ; `make k8s-rollback` |
 

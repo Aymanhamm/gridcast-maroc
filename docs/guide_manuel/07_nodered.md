@@ -14,7 +14,7 @@ C'est l'étape 8 de la démo.
 ## 2. Prérequis
 - Node.js 20 (`node --version` → `v20.18…`), guide 00.
 - L'API Docker tourne et est prête : `make up`, puis `curl.exe http://localhost:8000/ready` → `"ready":true`.
-  (Avec Kubernetes, remplace `8000` par `8090` partout dans ce guide.)
+  (Avec Kubernetes, remplace `8000` par `8095` partout dans ce guide.)
 - La clé de démonstration : `D:\PROJECTS\gridcast-maroc\.secrets\demo_api_key.txt`.
 
 ## 3. Étapes

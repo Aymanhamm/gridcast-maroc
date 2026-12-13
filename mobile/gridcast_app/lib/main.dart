@@ -508,7 +508,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   controller: _url,
                   decoration: const InputDecoration(
                       labelText: 'URL de l\'API',
-                      helperText: 'Web : localhost:8000 · émulateur : 10.0.2.2:8000 · Kubernetes : :8090')),
+                      helperText: 'Web : localhost:8000 · émulateur : 10.0.2.2:8000 · Kubernetes : :8095')),
               const SizedBox(height: 20),
               TextField(
                   key: const Key('apikey'),

@@ -238,7 +238,7 @@ jour sans coupure. **kind** (Kubernetes in Docker) crée un vrai cluster sur le 
 
 **Objets utilisés** :
 - **Deployment** : 2 réplicas de l'API ;
-- **Service NodePort** : un seul point d'entrée (`127.0.0.1:8090`) qui répartit les requêtes ;
+- **Service NodePort** : un seul point d'entrée (`127.0.0.1:8095`) qui répartit les requêtes ;
 - **ConfigMap** (paramètres) et **Secret** (empreintes des clés) ;
 - **PodDisruptionBudget** : au moins un pod toujours disponible.
 

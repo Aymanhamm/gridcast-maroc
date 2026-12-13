@@ -34,7 +34,7 @@ help:
 	@echo prefect-deploy - create the work pool and the scheduled deployments
 	@echo prefect-worker - start a process worker for the gridcast pool
 	@echo k8s-all        - kind cluster + images + deploy (k8s-status, k8s-release TAG=v2, k8s-broken, k8s-rollback, k8s-down)
-	@echo load-test      - load test of the API on http://127.0.0.1:8090 (DURATION=60)
+	@echo load-test      - load test of the API on http://127.0.0.1:8095 (DURATION=60)
 
 setup:
 	uv venv --allow-existing --python 3.12 .venv

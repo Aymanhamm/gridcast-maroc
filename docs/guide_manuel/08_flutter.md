@@ -9,7 +9,7 @@ démo (« `/forecast` dans Swagger puis dans Flutter »).
 - Guide 00 fait : `flutter doctor` vert pour *Flutter* et *Android toolchain* ; AVD `Medium_Phone_API_36.1` créé.
 - L'API tourne et est prête :
   - **Docker** : `make up` puis `curl.exe http://localhost:8000/ready` → `"ready":true` ; ou
-  - **Kubernetes** : guide 09 (`make k8s-all`) puis `curl.exe http://127.0.0.1:8090/ready`.
+  - **Kubernetes** : guide 09 (`make k8s-all`) puis `curl.exe http://127.0.0.1:8095/ready`.
 - La clé de démonstration : `Get-Content D:\PROJECTS\gridcast-maroc\.secrets\demo_api_key.txt` (commence par `gc_`).
 - RAM : l'émulateur prend ~2 Go. Arrête le cluster kind si tu utilises l'API Docker (`make k8s-down`).
 
@@ -34,7 +34,7 @@ démo (« `/forecast` dans Swagger puis dans Flutter »).
    l'émulateur : un menu *Série*, un champ *Date*, un bouton **Prévoir**. Laisse `flutter run` ouvert (touche `r` =
    rechargement à chaud, `q` = quitter).
 4. **Réglages** : touche l'icône ⚙ en haut à droite.
-   - *URL de l'API* : `http://10.0.2.2:8000` (API Docker) **ou** `http://10.0.2.2:8090` (Kubernetes).
+   - *URL de l'API* : `http://10.0.2.2:8000` (API Docker) **ou** `http://10.0.2.2:8095` (Kubernetes).
      `10.0.2.2` est l'adresse de ton PC vue depuis l'émulateur (`localhost` désignerait le téléphone lui-même).
    - *Clé API* : colle la clé `gc_…` (dans l'émulateur : clic long dans le champ → **Coller** ; le presse-papiers du PC
      est partagé avec l'émulateur).

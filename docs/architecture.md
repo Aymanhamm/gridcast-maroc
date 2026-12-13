@@ -21,7 +21,7 @@
    │ /forecast /models /ready│        │ retrain (hebdo) ; drift_check │
    │ clé SHA-256, rate limit │        │ (quotidien) → retrain si dérive│
    │ docker-compose (:8000)  │        └───────────▲───────────────────┘
-   │ kind/Kubernetes (:8090) │                    │ data/live/features.parquet
+   │ kind/Kubernetes (:8095) │                    │ data/live/features.parquet
    └──▲──────────▲───────────┘        ┌───────────┴───────────────────┐
       │          │  data/live/hourly  │ simulateur (simulator/replay) │
       │          └────────────────────│ rejeu 2017 + vague de chaleur │

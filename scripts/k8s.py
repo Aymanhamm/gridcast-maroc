@@ -8,7 +8,7 @@
     python scripts/k8s.py all         # up + build + load + deploy (secret included)
     python scripts/k8s.py release v2  # rolling update to gridcast/api:v2
     python scripts/k8s.py broken      # release api:broken, watch it stall, then roll back
-    python scripts/k8s.py rollback    # kubectl rollout undo
+    python scripts/k8s.py rollback    # kubectl rollout undo, only if the release is unhealthy (--force: always)
     python scripts/k8s.py status      # pods, rollout history, endpoint
     python scripts/k8s.py down        # delete the cluster
 
@@ -140,7 +140,19 @@ def cmd_broken(_):
     cmd_rollback(None)
 
 
-def cmd_rollback(_):
+def current_image() -> str:
+    return kubectl("-n", NS, "get", f"deployment/{DEP}", "-o", "jsonpath={.spec.template.spec.containers[0].image}",
+                   capture=True, check=False).stdout.strip()
+
+
+def cmd_rollback(a):
+    # Idempotent: `broken` already rolls back, and a second `rollout undo` would undo that rollback and bring the broken
+    # image back. Only roll back a release that is not healthy, unless --force (e.g. to go back from a healthy v2 to v1).
+    img = current_image()
+    if not getattr(a, "force", False) and not img.endswith(":broken") and wait_rollout(5):
+        print(f"\ncurrent release {img} is healthy: nothing to roll back (use --force to undo it anyway)\n", flush=True)
+        cmd_status(None)
+        return
     kubectl("-n", NS, "rollout", "undo", f"deployment/{DEP}")
     ok = wait_rollout(K["rollout_timeout_s"])
     cmd_status(None)
@@ -167,9 +179,12 @@ def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = ap.add_subparsers(dest="cmd", required=True)
     for name, fn in [("up", cmd_up), ("build", cmd_build), ("load", cmd_load), ("secret", cmd_secret),
-                     ("deploy", cmd_deploy), ("all", cmd_all), ("broken", cmd_broken), ("rollback", cmd_rollback),
+                     ("deploy", cmd_deploy), ("all", cmd_all), ("broken", cmd_broken),
                      ("status", cmd_status), ("down", cmd_down)]:
         sub.add_parser(name).set_defaults(fn=fn)
+    rb = sub.add_parser("rollback")
+    rb.add_argument("--force", action="store_true", help="undo the current release even if it is healthy")
+    rb.set_defaults(fn=cmd_rollback)
     rel = sub.add_parser("release")
     rel.add_argument("tag")
     rel.set_defaults(fn=cmd_release)
