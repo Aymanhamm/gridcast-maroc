@@ -390,11 +390,14 @@ const cell = (t, fill, color = HEX.dk1, bold = false) => ({ text: t, options: { 
   }
 
   s = slide("CONTENT", "Orange Test and Score : un premier verdict",
-    "Dans Orange, on compare régression linéaire, Random Forest et kNN sur Tétouan Quads, avec un découpage temporel : entraînement de janvier à septembre, test d'octobre à décembre. Jamais de validation croisée aléatoire : elle mélangerait passé et futur. Les ordres de grandeur de MAPE rejoignent ceux du pipeline, ce qui confirme les choix ; le pipeline va plus loin avec le backtest glissant sur six mois et l'AutoML.");
+    "Dans Orange, on compare régression linéaire, Random Forest et kNN sur Tétouan Quads, avec un découpage temporel : entraînement de janvier à septembre, test d'octobre à décembre. Résultat : régression linéaire 3,16 %, Random Forest 3,41 %, kNN 3,59 % de MAPE ; le modèle linéaire gagne parce que les retards (charge de la veille) portent l'essentiel de l'information. Jamais de validation croisée aléatoire : elle mélangerait passé et futur. Les ordres de grandeur de MAPE rejoignent ceux du pipeline, ce qui confirme les choix ; le pipeline va plus loin avec le backtest glissant sur six mois et l'AutoML.");
   imgOr(s, CAP + "/02_orange/09_test_and_score.png", 0.6, 1.45, 7.6, 4.75, "Orange Test and Score");
   card(s, 8.6, 1.45, 4.1, 2.3);
-  text(s, "Découpage temporel", { x: 8.85, y: 1.6, w: 3.6, h: 0.4, fontSize: 16, bold: true, color: C.text2 });
-  text(s, "entraînement : janvier → septembre\ntest : octobre → décembre\njamais de mélange passé / futur", { x: 8.85, y: 2.05, w: 3.65, h: 1.6, fontSize: 14 });
+  text(s, "MAPE sur oct. → déc. 2017", { x: 8.85, y: 1.6, w: 3.6, h: 0.4, fontSize: 16, bold: true, color: C.text2 });
+  text(s, [{ text: "Régression linéaire : 3,16 %", options: { bold: true, color: C.accent1, breakLine: true } },
+    { text: "Random Forest : 3,41 %", options: { breakLine: true } }, { text: "kNN : 3,59 %", options: { breakLine: true } },
+    { text: "6 384 h d'entraînement (janv.–sept.), 2 184 h de test", options: { fontSize: 12, color: C.accent5 } }],
+    { x: 8.85, y: 2.05, w: 3.65, h: 1.6, fontSize: 14 });
   card(s, 8.6, 3.95, 4.1, 2.25, C.background2);
   text(s, "Orange → pipeline", { x: 8.85, y: 4.1, w: 3.6, h: 0.4, fontSize: 16, bold: true, color: C.text2 });
   text(s, "même ordre de grandeur de MAPE ; le pipeline ajoute le backtest sur 6 mois, l'AutoML et la traçabilité (meilleur Quads : 3,50 %)",

@@ -24,7 +24,7 @@ Elles sont listées ci-dessous dans l'ordre conseillé.
 ## 3. Tes tâches, dans l'ordre
 | # | Tâche | Guide | Durée | Livrable |
 |---|---|---|---|---|
-| A | **Orange** : exploration et Test & Score | [02](02_orange_eda.md) | 1 h | **`orange/eda_gridcast.ows`** + captures |
+| A | **Orange** : fait. `orange/eda_gridcast.ows` (16 widgets) et `docs/captures/02_orange/` produits par `orange/build_workflow.py` ; ouvre le `.ows` dans Orange pour savoir le montrer | [02](02_orange_eda.md) | 20 min | — |
 | B | **MLflow UI** : captures déjà faites (`docs/captures/web/mlflow_*.png`) ; parcours l'UI pour savoir la montrer | [04](04_mlflow_ui.md) | 20 min | — |
 | C | **Prefect UI** : captures déjà faites (`docs/captures/web/prefect_*.png`) ; parcours les runs et l'artefact `gates-report` | [05](05_prefect_ui.md) | 15 min | — |
 | D | **Kubernetes** : rejouer la démo et faire les captures | [09](09_demo_kubernetes.md) | 30 min | captures |

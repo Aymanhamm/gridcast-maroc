@@ -1,5 +1,11 @@
 # Guide 02 — Exploration des données et comparaison de modèles avec Orange
 
+> **Déjà fait** : `orange/build_workflow.py` construit ce workflow avec les vrais widgets d'Orange (même enchaînement
+> que ci-dessous), l'exécute sur les données du projet, enregistre `orange/eda_gridcast.ows` et les captures de
+> `docs/captures/02_orange/`. Relancer : `C:\Users\<toi>\AppData\Local\Programs\Orange\python.exe orange\build_workflow.py`.
+> Résultat Test and Score (Tétouan Quads, test oct.-déc.) : régression linéaire 3,16 %, Random Forest ≈ 3,4 %,
+> kNN 3,59 % de MAPE. Ce guide reste valable pour refaire ou montrer l'exploration à la main.
+
 ## 1. Objectif
 Construire dans Orange un workflow d'exploration (EDA) du jeu de features de GridCast, puis comparer trois modèles
 simples (régression linéaire, Random Forest, kNN) sur un découpage **temporel**. Le workflow produit les graphiques
