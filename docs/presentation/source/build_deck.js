@@ -391,7 +391,9 @@ const cell = (t, fill, color = HEX.dk1, bold = false) => ({ text: t, options: { 
 
   s = slide("CONTENT", "Orange Test and Score : un premier verdict",
     "Dans Orange, on compare régression linéaire, Random Forest et kNN sur Tétouan Quads, avec un découpage temporel : entraînement de janvier à septembre, test d'octobre à décembre. Résultat : régression linéaire 3,16 %, Random Forest 3,41 %, kNN 3,59 % de MAPE ; le modèle linéaire gagne parce que les retards (charge de la veille) portent l'essentiel de l'information. Jamais de validation croisée aléatoire : elle mélangerait passé et futur. Les ordres de grandeur de MAPE rejoignent ceux du pipeline, ce qui confirme les choix ; le pipeline va plus loin avec le backtest glissant sur six mois et l'AutoML.");
-  imgOr(s, CAP + "/02_orange/09_test_and_score.png", 0.6, 1.45, 7.6, 4.75, "Orange Test and Score");
+  imgOr(s, CAP + "/02_orange/10_test_and_score_zoom.png", 0.6, 1.45, 7.6, 3.68, "Orange Test and Score : MAPE par modèle sur le jeu de test");
+  text(s, "« Test on test data » : apprentissage janv.–sept., test oct.–déc. ; pas de validation croisée aléatoire, qui mélangerait passé et futur",
+    { x: 0.6, y: 5.3, w: 7.6, h: 0.8, fontSize: 13, italic: true, color: C.accent1 });
   card(s, 8.6, 1.45, 4.1, 2.3);
   text(s, "MAPE sur oct. → déc. 2017", { x: 8.85, y: 1.6, w: 3.6, h: 0.4, fontSize: 16, bold: true, color: C.text2 });
   text(s, [{ text: "Régression linéaire : 3,16 %", options: { bold: true, color: C.accent1, breakLine: true } },
@@ -649,29 +651,29 @@ const cell = (t, fill, color = HEX.dk1, bold = false) => ({ text: t, options: { 
   sect("Démonstration et bilan", "La démo en 8 étapes, qualité, limites",
     "Dernière partie : la démonstration en direct puis le bilan.");
 
-  s = slide("CONTENT", "La démonstration en 8 étapes (≈ 25 min)",
-    "Suivez le guide 10 et lancez python scripts/demo.py N pour chaque étape. Préparez la veille : make up, sim-init, retrain, sim-bootstrap, sim-step. Pendant les 20 minutes du réentraînement de l'étape 5, enchaînez sur Kubernetes.");
-  const demo = [["1", "dvc repro", "pipeline à jour, DAG", "2"], ["2", "Prefect + MLflow", "flow en direct, runs, registre", "3"],
-    ["3", "/forecast", "Swagger puis Flutter", "3"], ["4", "Canicule", "simulateur → dérive détectée", "3"],
-    ["5", "Réentraînement", "gates : promu / refusé", "4"], ["6", "Rolling update", "0 erreur sous charge", "4"],
-    ["7", "Image cassée", "bloquée, puis rollback", "4"], ["8", "Node-RED", "alerte de pic", "2"]];
+  s = slide("CONTENT", "La démonstration en 8 étapes (≈ 15 min à l'écran)",
+    "Suivez le guide 10 et lancez python scripts/demo.py N pour chaque étape. Préparez la veille : make up, sim-init, retrain, sim-bootstrap, sim-step, k8s-all. Temps mesurés lors des répétitions du 13/12 : environ 10 minutes à l'écran hors réentraînement. Le réentraînement de l'étape 5 dure 17 à 38 minutes : lancez-le, puis enchaînez sur Kubernetes et Node-RED pendant qu'il tourne, et revenez aux gates à la fin.");
+  const demo = [["1", "dvc status", "pipeline reproductible, DAG", "1"], ["2", "Prefect + MLflow", "flow en direct, runs, registre", "3"],
+    ["3", "/forecast", "Swagger puis Flutter", "2"], ["4", "Canicule", "simulateur → dérive détectée", "2"],
+    ["5", "Réentraînement", "tourne en fond ; gates : promu / refusé", "≈ 20"], ["6", "Rolling update", "0 erreur sous charge", "4"],
+    ["7", "Image cassée", "bloquée, puis rollback", "2"], ["8", "Node-RED", "alerte de pic", "1"]];
   for (let i = 0; i < 8; i++) {
     const col = i % 4, row = Math.floor(i / 4);
     const x = 0.6 + col * 3.08, y = 1.55 + row * 2.6;
     card(s, x, y, 2.85, 2.3);
     s.addShape(pres.shapes.OVAL, { x: x + 0.2, y: y + 0.2, w: 0.6, h: 0.6, fill: { color: HEX.accent1 }, line: { color: HEX.accent1 } });
     text(s, demo[i][0], { x: x + 0.2, y: y + 0.2, w: 0.6, h: 0.6, fontSize: 18, bold: true, color: C.background1, align: "center", valign: "middle" });
-    text(s, demo[i][3] + " min", { x: x + 1.7, y: y + 0.3, w: 1.0, h: 0.4, fontSize: 14, color: C.accent2, bold: true, align: "right" });
+    text(s, demo[i][3] + " min", { x: x + 1.3, y: y + 0.3, w: 1.4, h: 0.4, fontSize: 14, color: C.accent2, bold: true, align: "right" });
     text(s, demo[i][1], { x: x + 0.2, y: y + 0.95, w: 2.5, h: 0.45, fontSize: 17, bold: true, color: C.text2 });
     text(s, demo[i][2], { x: x + 0.2, y: y + 1.45, w: 2.5, h: 0.7, fontSize: 14 });
   }
 
   s = slide("CONTENT", "Qualité : tests et preuves",
-    "La qualité est vérifiée à trois niveaux : tests unitaires et d'intégration (47 pytest), tests Flutter (5), et mesures de bout en bout (tests de charge pendant les déploiements, rejeu de production). Deux vrais bugs ont été trouvés par ces mesures : le keep-alive pendant le rolling update, et le refit FLAML avec une variable constante.");
-  bigStat(s, 0.6, 1.6, 3.0, "47", "tests pytest : données, sans fuite, modèles, gates, dérive, API, simulateur");
+    "La qualité est vérifiée à trois niveaux : tests unitaires et d'intégration (49 pytest), tests Flutter (5), et mesures de bout en bout (tests de charge pendant les déploiements, rejeu de production). Six vrais bugs ont été trouvés par ces mesures et les répétitions : le keep-alive pendant le rolling update, le refit FLAML avec une variable constante, puis lors des répétitions de la démo : port déjà pris, rollback non idempotent, connexion MLflow coupée pendant un long entraînement, et JVM H2O à court de mémoire. Les deux premiers sont détaillés ici.");
+  bigStat(s, 0.6, 1.6, 3.0, "49", "tests pytest : données, sans fuite, modèles, gates, dérive, API, simulateur");
   bigStat(s, 3.9, 1.6, 2.6, "5", "tests Flutter : clé, dates, erreurs, alerte de pic", C.accent4);
   bigStat(s, 6.8, 1.6, 2.8, "7 598", "requêtes de test de charge, 0 erreur", C.accent2);
-  bigStat(s, 9.9, 1.6, 2.8, "2", "bugs réels trouvés par la mesure", C.accent3);
+  bigStat(s, 9.9, 1.6, 2.8, "6", "bugs réels trouvés par la mesure et les répétitions", C.accent3);
   card(s, 0.6, 4.2, 5.9, 2.4, C.background2);
   text(s, "Keep-alive pendant le rolling update", { x: 0.85, y: 4.35, w: 5.4, h: 0.4, fontSize: 16, bold: true, color: C.text2 });
   text(s, "1 erreur sur 5 269 → drainage « Connection: close » dans le preStop → 0 erreur.", { x: 0.85, y: 4.8, w: 5.4, h: 1.6, fontSize: 14 });

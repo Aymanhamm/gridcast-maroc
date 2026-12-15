@@ -2,8 +2,8 @@
 
 ## 1. Partie code : terminée
 Les 6 sprints sont livrés, testés et commités :
-- pytest : 45 tests ;
-- `flutter test` : 3 tests ;
+- pytest : 49 tests ;
+- `flutter test` : 5 tests ;
 - simulateur validé de bout en bout ;
 - Kubernetes : 0 erreur mesurée.
 
@@ -45,6 +45,6 @@ Range les captures dans `docs/captures/NN_nom/`.
   git restore --source=HEAD --staged --worktree -- reports dvc.lock params.yaml
   .venv\Scripts\python.exe -m dvc checkout --force
   ```
-  ✅ `.venv\Scripts\python.exe -m dvc status` affiche `Data and pipelines are up to date.`
+  ✅ `.venv\Scripts\python.exe -m dvc status` ne signale que `train` (son code a été durci après le dernier entraînement complet) ; rien d'autre n'est à refaire.
 - Commite tes livrables : `git add orange/eda_gridcast.ows nodered/flows.json docs/captures`, puis `git commit -m "..."`.
 - Si une erreur n'est pas couverte par un guide, garde la commande, le message complet et le numéro d'étape.

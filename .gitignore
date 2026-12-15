@@ -55,3 +55,4 @@ orange/gridcast_features.tab
 
 # JVM (H2O) crash reports
 hs_err_pid*.log
+node_modules/

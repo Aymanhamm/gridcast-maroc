@@ -6,7 +6,7 @@ insérer » avec le nom de fichier attendu.
 
 Captures Orange attendues dans `docs/captures/02_orange/` (PNG, de préférence 1440 × 900) :
 `01_workflow.png`, `05_scatter_temperature.png`, `06_scatter_lag24.png`, `07_profil_horaire.png`,
-`08_correlations.png`, `09_test_and_score.png`.
+`08_correlations.png`, `10_test_and_score_zoom.png` (recadrage de `09_test_and_score.png` sur le tableau des scores).
 
 Reconstruction (Node 20+) :
 ```powershell
