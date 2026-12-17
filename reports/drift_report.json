@@ -1,31 +1,21 @@
 {
-  "generated_at": "2026-12-10T23:56:04+00:00",
+  "generated_at": "2026-12-17T00:39:39+00:00",
   "window_days": 7,
   "series": {
     "tetouan-quads": {
-      "champion_version": "5",
+      "champion_version": "10",
       "champion_model": "flaml",
-      "train_end": "2017-10-21 23:00:00",
-      "n_hours": 168,
-      "status": "ok",
-      "window_start": "2017-10-22 00:00:00",
-      "window_end": "2017-10-28 23:00:00",
-      "rolling_mape": 7.566,
-      "backtest_mape": 4.1893,
-      "threshold": 6.284,
-      "drift": true
+      "train_end": "2017-12-30 23:00:00",
+      "n_hours": 0,
+      "status": "insufficient_data",
+      "drift": false
     },
     "tetouan-smir": {
-      "champion_version": "5",
+      "champion_version": "10",
       "champion_model": "ridge",
-      "train_end": "2017-10-21 23:00:00",
-      "n_hours": 168,
-      "status": "ok",
-      "window_start": "2017-10-22 00:00:00",
-      "window_end": "2017-10-28 23:00:00",
-      "rolling_mape": 5.163,
-      "backtest_mape": 6.0028,
-      "threshold": 9.004,
+      "train_end": "2017-12-30 23:00:00",
+      "n_hours": 0,
+      "status": "insufficient_data",
       "drift": false
     },
     "tetouan-boussafou": {
@@ -34,9 +24,9 @@
       "train_end": "2017-09-30 23:00:00",
       "n_hours": 168,
       "status": "ok",
-      "window_start": "2017-10-22 00:00:00",
-      "window_end": "2017-10-28 23:00:00",
-      "rolling_mape": 5.817,
+      "window_start": "2017-12-24 00:00:00",
+      "window_end": "2017-12-30 23:00:00",
+      "rolling_mape": 2.675,
       "backtest_mape": 4.4454,
       "threshold": 6.668,
       "drift": false
@@ -74,7 +64,5 @@
       "drift": false
     }
   },
-  "drifted": [
-    "tetouan-quads"
-  ]
+  "drifted": []
 }

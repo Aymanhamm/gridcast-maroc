@@ -343,7 +343,7 @@ tableau de bord : `http://127.0.0.1:1880/ui`.
 
 ## 15. Tests et qualité
 
-- **47 tests pytest**, sur ces thèmes :
+- **49 tests pytest**, sur ces thèmes :
   - nettoyage et variables (dont l'absence de fuite) ;
   - modèles et gates ;
   - dérive ;

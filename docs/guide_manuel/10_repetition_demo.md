@@ -1,13 +1,13 @@
 # Guide 10 — Répétition de la démo (8 étapes chronométrées)
 
 ## 1. Objectif
-Répéter la démonstration complète de la soutenance, de la donnée à l'alerte métier, en **≈ 25 minutes**, avec un
+Répéter la démonstration complète de la soutenance, de la donnée à l'alerte métier, en **≈ 15 minutes à l'écran** (le réentraînement de l'étape 5 tourne en fond, ≈ 20 min), avec un
 chronomètre par étape. `scripts/demo.py` exécute les commandes de chaque étape et affiche ce qu'il faut montrer ; toi,
 tu commentes et tu montres les interfaces. Fais au moins **deux répétitions complètes** avant la soutenance.
 
 | # | Étape | Budget | Commande |
 |---|---|---|---|
-| 1 | `dvc repro` : pipeline reproductible | 2 min | `python scripts/demo.py 1` |
+| 1 | `dvc status` + DAG : pipeline reproductible | 2 min | `python scripts/demo.py 1` |
 | 2 | Orchestration Prefect et runs MLflow | 3 min | `python scripts/demo.py 2` |
 | 3 | `/forecast` dans Swagger puis dans Flutter | 3 min | `python scripts/demo.py 3` |
 | 4 | Vague de chaleur simulée, alerte de dérive | 3 min | `python scripts/demo.py 4` |

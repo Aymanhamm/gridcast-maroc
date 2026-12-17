@@ -1,0 +1,365 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>GridCast Maroc — explication du projet et préparation de la soutenance</title>
+<style>
+  @page { size: A4; margin: 16mm 16mm 18mm 16mm; }
+  @page :first { margin: 0; }
+  * { box-sizing: border-box; }
+  html { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  body { font-family: Calibri, Arial, sans-serif; font-size: 10.8pt; line-height: 1.45; color: #1d2b25; margin: 0; }
+  h1, h2, h3 { font-family: Cambria, Georgia, serif; color: #0b3d2e; }
+  h1 { font-size: 26pt; margin: 0 0 6px; }
+  h2 { font-size: 16pt; margin: 22px 0 8px; padding-bottom: 3px; border-bottom: 1.5px solid #cfe0d8; break-after: avoid; }
+  h3 { font-size: 12.5pt; margin: 14px 0 5px; break-after: avoid; }
+  p { margin: 5px 0 7px; }
+  ul, ol { margin: 4px 0 8px; padding-left: 20px; }
+  li { margin: 2px 0; }
+  table { width: 100%; border-collapse: collapse; margin: 6px 0 10px; font-size: 9.8pt; break-inside: avoid; }
+  th { background: #0b3d2e; color: #fff; text-align: left; padding: 4px 6px; font-weight: 600; }
+  td { padding: 4px 6px; border-bottom: 1px solid #dbe6e0; vertical-align: top; }
+  tr:nth-child(even) td { background: #f3f8f5; }
+  code { font-family: Consolas, "Courier New", monospace; font-size: 9.3pt; background: #eef3f0; padding: 0 3px; border-radius: 3px; }
+  pre { font-family: Consolas, "Courier New", monospace; font-size: 9pt; background: #eef3f0; padding: 8px 10px; border-radius: 4px; white-space: pre-wrap; break-inside: avoid; margin: 6px 0 10px; }
+  .cover { height: 296mm; display: flex; flex-direction: column; justify-content: center; background: #0b3d2e; color: #fff; padding: 0 24mm; margin: 0; break-after: page; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .cover h1 { color: #fff; font-size: 34pt; }
+  .cover .sub { font-size: 15pt; color: #f2b705; margin-bottom: 18px; }
+  .cover p { color: #dfeee7; font-size: 11.5pt; }
+  .box { background: #eef5f1; border-radius: 5px; padding: 8px 12px; margin: 8px 0 10px; break-inside: avoid; }
+  .warn { background: #fdf3e1; }
+  .key { background: #0b3d2e; color: #fff; border-radius: 5px; padding: 8px 12px; margin: 8px 0 10px; break-inside: avoid; }
+  .key b { color: #f2b705; }
+  .say { font-style: italic; color: #0d6b4b; }
+  .stats { display: flex; gap: 8px; margin: 8px 0 12px; break-inside: avoid; }
+  .stat { flex: 1; background: #eef5f1; border-radius: 5px; padding: 7px 9px; }
+  .stat b { display: block; font-family: Cambria, Georgia, serif; font-size: 18pt; color: #0b3d2e; line-height: 1.1; }
+  .stat span { font-size: 8.8pt; color: #44564d; }
+  img { max-width: 100%; border: 1px solid #cfe0d8; border-radius: 4px; }
+  figure { margin: 8px 0 12px; break-inside: avoid; }
+  figcaption { font-size: 9pt; color: #5a6b63; margin-top: 3px; }
+  .pb { break-before: page; }
+  .toc li { margin: 3px 0; }
+  .check li { list-style: none; margin-left: -18px; }
+  .check li::before { content: "☐  "; color: #0d6b4b; }
+</style>
+</head>
+<body>
+
+<section class="cover">
+  <h1>GridCast Maroc</h1>
+  <div class="sub">Explication du projet et préparation de la soutenance</div>
+  <p>Plateforme MLOps de prévision de la charge électrique horaire à J+1 pour 7 séries marocaines.<br>
+  DVC · MLflow · Prefect · FastAPI · Docker · Kubernetes (kind) · Flutter · Node-RED · Orange</p>
+  <p style="margin-top:30px">EMSI — 5ᵉ année IA &amp; Data Science · Projet MLOps · Décembre 2026</p>
+  <p style="margin-top:30px; font-size:10pt">Dépôt : github.com/Aymanhamm/gridcast-maroc · Présentation : docs/presentation/GridCast_Maroc_soutenance.pptx (39 slides)</p>
+</section>
+
+<h2 style="margin-top:0">Sommaire</h2>
+<ol class="toc">
+  <li><b>Le projet en 2 minutes</b> : le pitch à savoir par cœur</li>
+  <li><b>Les chiffres à retenir</b></li>
+  <li><b>Explication brique par brique</b> : données, DVC, modèles, MLflow, gates, Prefect, API, Docker, Kubernetes, dérive, clients</li>
+  <li><b>Orange</b> : ce qu'il faut dire sur l'exploration</li>
+  <li><b>Déroulé de la présentation</b> : les 39 slides, section par section, avec le message de chaque partie</li>
+  <li><b>La démonstration</b> : version courte conseillée, version complète, plan B</li>
+  <li><b>Check-lists</b> : la veille, le jour J, juste avant de commencer</li>
+  <li><b>Questions probables du jury</b> et réponses courtes</li>
+  <li><b>Limites assumées</b> et perspectives</li>
+  <li><b>Où trouver quoi</b> dans le dépôt</li>
+</ol>
+
+<h2>1. Le projet en 2 minutes</h2>
+<div class="key">
+  <p><b>Le problème.</b> Un gestionnaire de réseau électrique doit savoir <b>la veille</b> combien d'électricité sera consommée
+  <b>heure par heure le lendemain</b>. Trop de production, c'est du gaspillage ; pas assez, c'est le délestage.</p>
+  <p><b>Ce que fait GridCast.</b> Il prévoit les 24 valeurs horaires de demain pour 7 séries marocaines (Tétouan ×3, Laâyoune,
+  Boujdour, Foum El Oued, Marrakech), avec la météo d'Open-Meteo.</p>
+  <p><b>Le vrai sujet : le MLOps.</b> Pas un notebook qui marche une fois, mais une <b>boucle automatique</b> : les données
+  sont versionnées, chaque modèle est tracé, un nouveau modèle n'est servi <b>que s'il est meilleur</b>, le déploiement se fait
+  <b>sans coupure</b>, et quand le monde change (canicule), le système <b>détecte la dérive et se réentraîne seul</b>.</p>
+  <p><b>La preuve.</b> Tout est mesuré : 0 erreur sur 3 652 requêtes pendant une mise à jour, dérive détectée après une canicule
+  simulée, un modèle moins bon refusé par les quality gates.</p>
+</div>
+<p class="say">Phrase d'ouverture possible : « Le modèle n'est que 10 % du travail. Ce projet montre les 90 % restants : comment
+un modèle de prévision vit en production, se surveille et se remplace tout seul, sans jamais couper le service. »</p>
+
+<h2>2. Les chiffres à retenir</h2>
+<div class="stats">
+  <div class="stat"><b>7</b><span>séries, 3 sources de données + météo</span></div>
+  <div class="stat"><b>24</b><span>valeurs horaires prévues chaque jour (J+1)</span></div>
+  <div class="stat"><b>20–46 %</b><span>de gain sur la référence naïve J-7</span></div>
+  <div class="stat"><b>3,50 %</b><span>meilleure MAPE (Tétouan Quads, H2O)</span></div>
+</div>
+<div class="stats">
+  <div class="stat"><b>0</b><span>erreur sur 3 652 requêtes (rolling update v1→v2)</span></div>
+  <div class="stat"><b>0</b><span>erreur sur 3 946 requêtes (image cassée + rollback)</span></div>
+  <div class="stat"><b>49 + 5</b><span>tests pytest + tests Flutter</span></div>
+  <div class="stat"><b>6</b><span>vrais bugs trouvés par la mesure et les répétitions</span></div>
+</div>
+<table>
+  <tr><th>Série</th><th>Naïf J-7</th><th>Ridge</th><th>FLAML</th><th>H2O</th><th>Gain du meilleur</th></tr>
+  <tr><td>Tétouan Quads</td><td>4,51</td><td>4,08</td><td>3,90</td><td><b>3,50</b></td><td>22 %</td></tr>
+  <tr><td>Tétouan Smir</td><td>6,43</td><td>5,28</td><td>5,60</td><td><b>5,13</b></td><td>20 %</td></tr>
+  <tr><td>Tétouan Boussafou</td><td>9,84</td><td><b>5,32</b></td><td>7,21</td><td>6,77</td><td>46 %</td></tr>
+  <tr><td>Laâyoune</td><td>6,33</td><td>4,52</td><td>4,65</td><td><b>4,28</b></td><td>32 %</td></tr>
+  <tr><td>Boujdour</td><td>11,02</td><td>7,29</td><td>7,23</td><td><b>7,20</b></td><td>35 %</td></tr>
+  <tr><td>Foum El Oued</td><td>25,80</td><td><b>14,94</b></td><td>15,72</td><td>16,70</td><td>42 %</td></tr>
+  <tr><td>Marrakech</td><td>11,92</td><td>9,48</td><td><b>8,75</b></td><td>8,88</td><td>27 %</td></tr>
+</table>
+<p>MAPE du backtest glissant en %, plus bas = mieux. Foum El Oued est la série la plus difficile (petit réseau, charge très
+irrégulière). Ridge gagne parfois : un modèle simple bien nourri en variables peut battre l'AutoML.</p>
+
+<h2>3. Explication brique par brique</h2>
+<figure>
+  <img src="architecture.png" alt="Architecture d'ensemble">
+  <figcaption>Slide 6 — architecture d'ensemble : données → DVC → MLflow → quality gates → API → Docker / Kubernetes → clients ; le simulateur et Prefect ferment la boucle.</figcaption>
+</figure>
+
+<h3>3.1 Les données</h3>
+<ul>
+  <li><b>Sources</b> : UCI 849 (Tétouan 2017, kW), UCI 1158 (Laâyoune, Boujdour, Foum El Oued 2022-2024, courant en A),
+  un jeu Marrakech 2023, et la météo horaire Open-Meteo (température, humidité, vent).</li>
+  <li><b>Nettoyage</b> : pas horaire, petits trous interpolés, valeurs aberrantes écartées, rapport <code>reports/data_quality.json</code>.</li>
+  <li><b>Variables</b> : retards J-1 (24 h) et J-7 (168 h), moyenne glissante 24 h décalée, calendrier (heure, jour, mois,
+  week-end, fériés, Ramadan), météo du jour prévu.</li>
+  <li><b>Règle d'or, pas de fuite de données</b> : on prévoit la veille, donc tous les retards font au moins 24 h, et à
+  l'inférence la charge du jour prévu est effacée avant le calcul (c'est testé).</li>
+</ul>
+
+<h3>3.2 DVC — versionner les données et le pipeline</h3>
+<p>Git versionne le code ; <b>DVC versionne les gros fichiers</b> (leur empreinte md5 est dans Git, leur contenu dans un remote)
+et décrit le pipeline en 6 étapes : <code>clean → weather → prepare → features → train → evaluate</code>.
+<code>dvc repro</code> ne relance que ce qui a changé, et <code>dvc.lock</code> garde l'empreinte de tout ce qui a produit chaque
+sortie. Résultat : <b>reproductibilité</b>. N'importe qui refait le même modèle avec <code>git checkout</code> + <code>dvc pull</code> + <code>dvc repro</code>.</p>
+
+<h3>3.3 Les modèles et le backtest</h3>
+<table>
+  <tr><th>Modèle</th><th>Idée</th><th>Rôle</th></tr>
+  <tr><td>Référence naïve J-7</td><td>demain 18 h = la semaine dernière 18 h</td><td>le minimum à battre</td></tr>
+  <tr><td>Ridge</td><td>régression linéaire régularisée</td><td>simple, rapide, robuste</td></tr>
+  <tr><td>FLAML</td><td>AutoML léger (LightGBM, XGBoost, RF) en 30 s</td><td>bon compromis, servi</td></tr>
+  <tr><td>H2O AutoML</td><td>AutoML lourd (machine Java)</td><td>étalon de comparaison, non servi</td></tr>
+</table>
+<p><b>Backtest glissant (walk-forward)</b> : on entraîne sur les mois 1..k, on teste sur le mois k+1, et on avance (6 plis).
+On ne teste jamais sur un passé déjà vu. <b>Métrique : MAPE</b> (erreur moyenne en %), lisible par le métier et comparable
+entre kW et A. On suit aussi RMSE, l'erreur sur le pic et le gain sur la référence.</p>
+
+<h3>3.4 MLflow — traçabilité et registre</h3>
+<p>Chaque entraînement crée un <b>run</b> (paramètres, métriques, graphiques, modèle). Le <b>registre</b> garde un modèle par
+série (<code>load-&lt;série&gt;</code>) avec des versions et des <b>alias</b> : <code>@champion</code> (servi) et
+<code>@challenger</code> (candidat). Les tags (<code>train_end</code>, <code>data_md5</code>, <code>run_id</code>, <code>promoted_by</code>)
+donnent la traçabilité complète : réponse de l'API → version → run → commit Git + empreinte DVC.</p>
+
+<h3>3.5 Quality gates — aucune régression en production</h3>
+<p>Un challenger ne devient champion que s'il passe <b>trois contrôles</b> : MAPE meilleure que le champion, gain ≥ 10 % sur la
+référence naïve, latence p95 &lt; 100 ms pour une prévision de 24 h. Sinon le champion reste.
+<b>Exemple réel</b> : après la canicule simulée, Quads et Smir ont été promus, <b>Boussafou refusé</b> (4,56 % contre 4,45 %).</p>
+
+<h3>3.6 Prefect — l'orchestration de la boucle</h3>
+<p>Deux flows exécutés par un worker en conteneur : <code>retrain</code> (chaque semaine : dvc repro, enregistrement des
+challengers, gates, promotion) et <code>drift_check</code> (chaque jour : calcule la dérive et déclenche <code>retrain</code> si
+besoin). Interface sur <code>:4200</code> avec l'historique de chaque exécution.</p>
+
+<h3>3.7 L'API FastAPI</h3>
+<p><code>GET /forecast</code> (24 valeurs, pic, version du modèle, source météo), <code>/models</code>, <code>/health</code>
+(liveness), <code>/ready</code> (7 modèles chargés et préchauffés), <code>/metrics</code> (Prometheus), <code>/docs</code> (Swagger).
+<b>Sécurité</b> : clé <code>X-API-Key</code> dont seule l'empreinte SHA-256 est stockée, 60 requêtes/min par clé, CORS restreint,
+conteneur non-root. Codes d'erreur : 401 clé, 404 série, 422 date, 429 débit, 503 modèle ou météo indisponible.</p>
+
+<h3>3.8 Docker et Kubernetes</h3>
+<p><b>docker-compose</b> lance toute la pile : MLflow :5000, API :8000, Prefect :4200, worker, app web :8081 (limites mémoire
+et healthchecks). <b>Kubernetes (kind)</b> déploie l'API en 2 réplicas derrière un Service NodePort <code>127.0.0.1:8095</code>.</p>
+<p><b>Zéro coupure</b>, par trois mécanismes : <code>maxUnavailable: 0 / maxSurge: 1</code> (on ajoute avant de retirer),
+<b>readiness probe</b> sur <code>/ready</code> (pas de trafic avant le préchauffage), <b>preStop</b> (le pod qui s'arrête répond
+<code>Connection: close</code> pendant 10 s). Une image cassée ne devient jamais ready, donc ne reçoit aucun trafic, puis rollback.</p>
+<div class="box"><b>L'histoire à raconter :</b> « On ne prouve pas l'absence de coupure, on la mesure. » La première mesure
+donnait 1 erreur sur 5 269 : un client réutilisait une connexion keep-alive qu'un pod en arrêt fermait. Le drainage
+<code>Connection: close</code> a corrigé le problème : 0 erreur.</div>
+
+<h3>3.9 Dérive et simulateur</h3>
+<p><b>Dérive</b> : MAPE glissante sur 7 jours du champion, sur les données arrivées après son entraînement.
+<code>seuil = max(1,5 × MAPE de backtest du champion, 5 %)</code>. Le seuil s'adapte à chaque modèle, avec un plancher contre les
+fausses alertes.</p>
+<p><b>Simulateur</b> : rejoue Tétouan 2017 semaine par semaine à partir du 1ᵉʳ octobre, comme si les compteurs envoyaient les
+données en direct. Option canicule : +6 °C du 16 au 21 octobre et +3 % de charge par °C.</p>
+<table>
+  <tr><th>Moment</th><th>Quads</th><th>Smir</th><th>Boussafou</th></tr>
+  <tr><td>Semaine normale</td><td>3,3 % / seuil 6,7 → OK</td><td>3,7 % / 9,2 → OK</td><td>3,1 % / 6,7 → OK</td></tr>
+  <tr><td>Après la canicule</td><td><b>8,1 % → DÉRIVE</b></td><td>7,2 % → OK</td><td><b>7,9 % → DÉRIVE</b></td></tr>
+  <tr><td>Réentraînement + gates</td><td>promu</td><td>promu</td><td><b>refusé</b></td></tr>
+  <tr><td>Semaine suivante</td><td>7,6 % → encore au-dessus (effet d'écho J-7)</td><td>OK</td><td>OK</td></tr>
+</table>
+<div class="box warn"><b>Honnêteté scientifique (à dire avant qu'on te le demande)</b> : dans les données 2017, la charge de Tétouan ne
+réagit pas à la température d'un jour à l'autre. Le +3 %/°C est une <b>hypothèse de scénario</b> (climatisation), pas une mesure.
+Et une semaine après la canicule, Quads dérive encore parce que ses retards J-7 pointent sur les jours chauds : c'est
+l'<b>effet d'écho</b>.</div>
+
+<h3>3.10 Les clients de l'API</h3>
+<ul>
+  <li><b>Flutter</b> : un seul code pour Android (APK) et le web (<code>:8081</code>). Choix de la série et du jour (dates valides
+  lues sur l'API), courbe des 24 h, pic, version du modèle, alerte de pic, erreurs expliquées.</li>
+  <li><b>Node-RED</b> : alerte métier visuelle. Toutes les heures : appel <code>/forecast</code> → calcul du pic → si pic &gt; seuil,
+  ALERTE + tableau de bord (<code>:1880/ui</code>). La clé et le seuil viennent de variables d'environnement.</li>
+</ul>
+
+<h2>4. Orange — l'exploration avant d'industrialiser</h2>
+<figure>
+  <img src="../../captures/02_orange/01_workflow.png" alt="Workflow Orange" style="max-height:95mm">
+  <figcaption>Le workflow <code>orange/eda_gridcast.ows</code> : 16 widgets (slide 13 de la présentation).</figcaption>
+</figure>
+<p><b>Le schéma</b> : File (Tétouan Quads, variables calculées) → Select Rows → Data Table, Column Statistics, Distributions,
+2 Scatter Plots, Pivot Table + Line Plot (profil horaire), Correlations ; puis découpage temporel (train janvier–septembre,
+test octobre–décembre) → Régression linéaire, Random Forest, kNN → Test and Score.</p>
+<table>
+  <tr><th>Ce qu'Orange a montré</th><th>La décision prise dans le pipeline</th></tr>
+  <tr><td>Charge vs charge de la veille : nuage sur la diagonale</td><td>retards de 24 h et 168 h, référence naïve</td></tr>
+  <tr><td>Charge vs température : relation non linéaire</td><td>modèles non linéaires (FLAML, H2O)</td></tr>
+  <tr><td>Profil horaire : creux vers 6 h, pic vers 20 h</td><td>variable « heure »</td></tr>
+  <tr><td>Retards corrélés entre eux</td><td>régularisation Ridge</td></tr>
+  <tr><td>Distributions : effets week-end et Ramadan</td><td>variables calendrier</td></tr>
+</table>
+<p><b>Test and Score</b> (6 384 h d'entraînement, 2 184 h de test) : régression linéaire <b>3,16 %</b>, Random Forest 3,41 %,
+kNN 3,59 % de MAPE (R² 0,966). Même ordre de grandeur que le pipeline (3,50 % en backtest sur 6 mois).</p>
+<p class="say">À dire : « Orange sert à comprendre et prototyper vite, sans code. Mais ce n'est ni versionné, ni tracé, ni
+déployable : c'est le pipeline Python + DVC + MLflow qui part en production. » Et : « Jamais de validation croisée aléatoire
+sur une série temporelle : elle mélangerait passé et futur. »</p>
+
+<h2 class="pb">5. Déroulé de la présentation (39 slides)</h2>
+<p>Compte environ <b>20 à 25 minutes</b> pour les slides, à adapter au temps qu'on te donne. Chaque slide a ses <b>notes de
+l'orateur</b> dans PowerPoint (mode Présentateur : <code>Alt + F5</code>) : relis-les toutes au moins une fois.</p>
+<table>
+  <tr><th style="width:15%">Slides</th><th style="width:22%">Partie</th><th style="width:10%">Durée</th><th>Le message à faire passer</th></tr>
+  <tr><td>1 – 8</td><td>Introduction</td><td>4 min</td><td>Le problème (prévoir demain heure par heure), les contraintes (un seul PC, tout dans <code>params.yaml</code>), le MLOps est une boucle, l'architecture, un outil par problème.</td></tr>
+  <tr><td>9 – 15</td><td>Données, pipeline, Orange</td><td>5 min</td><td>7 séries, variables sans fuite, DVC reproductible ; Orange a guidé les choix (slides 13-15).</td></tr>
+  <tr><td>16 – 21</td><td>Modélisation et registre</td><td>4 min</td><td>Backtest glissant, tous les modèles battent la référence, MLflow trace tout, les gates empêchent toute régression, Prefect orchestre.</td></tr>
+  <tr><td>22 – 26</td><td>Service et déploiement</td><td>4 min</td><td>API sécurisée, docker-compose, Kubernetes sans coupure : <b>0 erreur mesurée</b>, et le bug keep-alive trouvé par la mesure.</td></tr>
+  <tr><td>27 – 30</td><td>Surveillance et dérive</td><td>3 min</td><td>Seuil de dérive, simulateur, canicule → dérive détectée → réentraînement → promu / refusé. Dire l'hypothèse +3 %/°C.</td></tr>
+  <tr><td>31 – 33</td><td>Clients de l'API</td><td>2 min</td><td>Flutter Android + web avec un seul code, Node-RED pour l'alerte métier.</td></tr>
+  <tr><td>34 – 39</td><td>Démo et bilan</td><td>3 min + démo</td><td>La démo (slide 35), la qualité (49 tests, 6 bugs), le passage en production, les limites, merci.</td></tr>
+</table>
+<h3>Conseils de présentation</h3>
+<ul>
+  <li><b>Une idée par slide</b> : dis le titre de la slide comme une phrase, puis montre la preuve (chiffre, capture).</li>
+  <li><b>Insiste sur les mesures</b> : « 0 erreur sur 3 652 requêtes », « Boussafou refusé par les gates ». C'est ce qui différencie
+  un projet MLOps d'un projet de data science.</li>
+  <li><b>Raconte les bugs trouvés</b> : c'est une force. Ils prouvent que tu as vraiment fait tourner le système.</li>
+  <li><b>Ne lis pas les slides</b> : les notes sont là pour toi, le public lit le texte.</li>
+  <li>Si tu manques de temps : raccourcis la partie 1 (slides 4 à 8) et passe plus vite sur les clients (31-33).</li>
+</ul>
+
+<h2 class="pb">6. La démonstration</h2>
+<p>La démo en direct est-elle obligatoire ? <b>Vérifie la consigne de ton enseignant.</b> La présentation tient seule : chaque
+partie a ses captures réelles et ses mesures. Mais une courte démo en direct prouve que le système tourne vraiment.</p>
+
+<h3>6.1 Version courte conseillée (≈ 5 min, risque faible)</h3>
+<p>Uniquement des étapes qui répondent en quelques secondes. Rien de long ni de gourmand en RAM.</p>
+<table>
+  <tr><th>#</th><th>Montrer</th><th>Où</th><th>Ce qu'il faut dire</th></tr>
+  <tr><td>1</td><td>Une prévision</td><td>Swagger <code>localhost:8000/docs</code> (Authorize avec la clé), puis l'app web <code>localhost:8081</code></td><td>« 24 valeurs, le pic, la version du modèle qui a répondu. »</td></tr>
+  <tr><td>2</td><td>Le registre</td><td>MLflow <code>localhost:5000</code> → Models → load-tetouan-quads</td><td>« Chaque version est liée à son run, ses données, son commit ; l'alias @champion est servi. »</td></tr>
+  <tr><td>3</td><td>L'orchestration</td><td>Prefect <code>localhost:4200</code> → Runs</td><td>« Le contrôle de dérive tourne chaque jour, le réentraînement chaque semaine. »</td></tr>
+  <tr><td>4</td><td>L'alerte métier</td><td>Node-RED <code>127.0.0.1:1880</code> → clic sur inject, puis <code>/ui</code></td><td>« L'exploitant reçoit l'alerte de pic sans regarder un modèle. »</td></tr>
+  <tr><td>5</td><td>(option) La reproductibilité</td><td><code>python scripts/demo.py 1</code></td><td>« DVC sait exactement ce qu'il faudrait recalculer, et seulement ça. »</td></tr>
+</table>
+<p>Préparation : <code>make up</code> (ou Docker Desktop avec les conteneurs gridcast démarrés), puis lancer Node-RED avec
+<code>.\nodered\start.ps1</code>. Vérifier <code>localhost:8000/ready</code> → <code>"ready":true</code>.</p>
+
+<h3>6.2 Version complète (8 étapes, ≈ 15 min à l'écran)</h3>
+<p>Seulement si la démo complète est demandée, et après au moins une répétition réussie. Guide détaillé :
+<code>docs/guide_manuel/10_repetition_demo.md</code>. Chaque étape se lance avec <code>python scripts/demo.py N</code>.</p>
+<table>
+  <tr><th>#</th><th>Étape</th><th>Temps mesuré</th><th>Résultat attendu</th></tr>
+  <tr><td>1</td><td>DVC : <code>dvc status</code> + DAG</td><td>0,6 min</td><td>seul <code>train</code> est à refaire</td></tr>
+  <tr><td>2</td><td>Prefect + MLflow, <code>drift_check</code></td><td>1,2 min</td><td>« No drift detected »</td></tr>
+  <tr><td>3</td><td>Prévision Swagger puis Flutter</td><td>0,1 min</td><td>24 valeurs pour le 2017-10-08</td></tr>
+  <tr><td>4</td><td>Canicule + dérive</td><td>1,3 min</td><td>dérive sur Quads et Boussafou</td></tr>
+  <tr><td>5</td><td>Réentraînement + gates</td><td>17 à 38 min (en fond)</td><td>promu / refusé selon les gates</td></tr>
+  <tr><td>6</td><td>Rolling update sous charge</td><td>3,7 min</td><td>« RESULT: PASS - 0 failed request(s) »</td></tr>
+  <tr><td>7</td><td>Image cassée + rollback</td><td>1,7 min</td><td>pod broken jamais prêt, retour en v2</td></tr>
+  <tr><td>8</td><td>Node-RED</td><td>0,5 min</td><td>ALERTE pic + tableau de bord</td></tr>
+</table>
+<div class="box warn"><b>Ordre conseillé en direct</b> : lance l'étape 5 (réentraînement), enchaîne les étapes 6, 7 et 8 pendant qu'il
+tourne, puis reviens montrer le résultat des gates. La préparation (≈ 45 min : <code>make retrain</code>, <code>sim-bootstrap</code>,
+<code>make k8s-all</code>) se fait <b>la veille ou le matin</b>, jamais devant le jury.</div>
+
+<h3>6.3 Plan B si quelque chose casse</h3>
+<ul>
+  <li><b>Ne débogue pas devant le jury.</b> Dis : « Les résultats de cette étape sont sur la slide N, mesurés lors des répétitions », et
+  passe à la suite.</li>
+  <li>Enregistre ta répétition en vidéo (<code>Win + G</code> sous Windows) : tu peux la montrer si le PC refuse de coopérer.</li>
+  <li>API qui ne répond pas : <code>docker compose restart api</code>, puis attendre <code>/ready</code> ≈ 40 s.</li>
+</ul>
+
+<h2>7. Check-lists</h2>
+<h3>La veille</h3>
+<ul class="check">
+  <li>Relire ce document et les notes de l'orateur des 39 slides.</li>
+  <li>Faire une répétition complète des slides à voix haute, chronométrée.</li>
+  <li>Arrêter les conteneurs des autres projets (Spark, Kafka, Jupyter, MinIO) : <code>docker ps</code> pour les voir.</li>
+  <li>Si démo complète : préparation du guide 10 §2 (<code>make up</code>, <code>sim-init</code>, <code>retrain</code>, <code>sim-bootstrap</code>, <code>sim-step</code>).</li>
+  <li>Vérifier que la clé API est à portée (<code>.secrets\demo_api_key.txt</code>) pour Swagger et l'app.</li>
+  <li>Copier la présentation sur une clé USB et l'ouvrir une fois depuis la clé.</li>
+  <li>Enregistrer une vidéo de la démo (plan B).</li>
+</ul>
+<h3>Le jour J, avant de partir</h3>
+<ul class="check">
+  <li>PC chargé, chargeur dans le sac, adaptateur HDMI si besoin.</li>
+  <li>Docker Desktop lancé, conteneurs gridcast démarrés, <code>localhost:8000/ready</code> → <code>"ready":true</code>.</li>
+  <li>Fermer Teams, les navigateurs inutiles et l'IDE (RAM) ; couper les notifications Windows.</li>
+</ul>
+<h3>Juste avant de commencer</h3>
+<ul class="check">
+  <li>Lancer Node-RED : <code>.\nodered\start.ps1</code>.</li>
+  <li>Ouvrir les onglets : Swagger <code>:8000/docs</code>, app web <code>:8081</code>, MLflow <code>:5000</code>, Prefect <code>:4200</code>, Node-RED <code>:1880</code> et <code>:1880/ui</code>.</li>
+  <li>Une fenêtre PowerShell ouverte dans <code>D:\PROJECTS\gridcast-maroc</code>, police agrandie (<code>Ctrl + molette</code>).</li>
+  <li>PowerPoint en mode Présentateur (<code>Alt + F5</code>), sur la slide 1.</li>
+</ul>
+
+<h2 class="pb">8. Questions probables du jury</h2>
+<table>
+  <tr><th style="width:36%">Question</th><th>Réponse courte</th></tr>
+  <tr><td>Est-ce utilisable dans la vraie vie, au jour le jour ?</td><td>Oui. Les mesures de la veille arrivent, l'API prévoit demain avec la prévision météo, Prefect contrôle la dérive chaque jour et réentraîne chaque semaine, un modèle n'est servi que s'il est meilleur, sans coupure. Pour la mise en service, on remplace le simulateur par un connecteur vers les compteurs ; le reste ne change pas.</td></tr>
+  <tr><td>Pourquoi la MAPE ?</td><td>Lisible en %, comparable entre kW et A. Limite : instable près de 0, donc on suit aussi RMSE et l'erreur sur le pic.</td></tr>
+  <tr><td>Comment évitez-vous la fuite de données ?</td><td>Retards ≥ 24 h, charge du jour prévu effacée à l'inférence (testé), backtest glissant sans mélange temporel.</td></tr>
+  <tr><td>Pourquoi pas un retard d'une heure ?</td><td>On prévoit tout le lendemain d'un coup, la veille : la valeur d'il y a une heure n'existe pas encore pour 23 des 24 heures.</td></tr>
+  <tr><td>Et si le nouveau modèle est moins bon ?</td><td>Les gates le refusent et le champion reste. C'est arrivé : Boussafou, 4,56 % contre 4,45 %.</td></tr>
+  <tr><td>Comment prouvez-vous le zéro coupure ?</td><td>Par un test de charge pendant le déploiement : 0 erreur sur 3 652 requêtes, et 0 sur 3 946 avec une image cassée.</td></tr>
+  <tr><td>Différence entre Git et DVC ?</td><td>Git stocke le code et les petites métadonnées ; DVC stocke les fichiers lourds hors de Git et sait quelles étapes recalculer.</td></tr>
+  <tr><td>Pourquoi Prefect et pas un cron ?</td><td>Historique de chaque exécution, état de chaque tâche, reprises, paramètres, et un flow qui en déclenche un autre (dérive → réentraînement).</td></tr>
+  <tr><td>Pourquoi H2O n'est-il pas servi ?</td><td>Il demande une machine Java (2-3 Go de RAM) dans chaque pod, pour un gain faible. Il sert d'étalon de comparaison.</td></tr>
+  <tr><td>Pourquoi des alias MLflow ?</td><td>Les stages Staging/Production sont dépréciés ; les alias (@champion, @challenger) sont plus souples.</td></tr>
+  <tr><td>Comment détecter une dérive sans les vraies valeurs ?</td><td>L'erreur ne se mesure qu'avec la charge réelle (le lendemain). Avant, on peut surveiller la dérive des entrées (température hors norme).</td></tr>
+  <tr><td>Pourquoi deux réplicas ?</td><td>Pour qu'un pod soit remplacé pendant que l'autre sert, et tolérer une panne.</td></tr>
+  <tr><td>Comment une prévision est-elle traçable ?</td><td>Réponse API → version du modèle → run MLflow → commit Git et empreinte des données DVC.</td></tr>
+  <tr><td>Pourquoi Orange si tout est en Python ?</td><td>Pour explorer et prototyper vite, sans code. Orange a guidé les choix de variables et de modèles ; le pipeline Python est ce qui est versionné, tracé et déployé.</td></tr>
+  <tr><td>Votre canicule est-elle réaliste ?</td><td>C'est une hypothèse de scénario (+3 %/°C, climatisation), dite comme telle : les données 2017 de Tétouan ne montrent pas cette sensibilité au jour le jour.</td></tr>
+  <tr><td>Quelles difficultés avez-vous rencontrées ?</td><td>6 bugs réels trouvés par la mesure : keep-alive pendant le rolling update, FLAML avec une variable constante (Ramadan), port déjà pris, rollback non idempotent, connexion MLflow coupée pendant un long entraînement, JVM H2O à court de mémoire. Tous corrigés et testés.</td></tr>
+</table>
+
+<h2>9. Limites assumées et perspectives</h2>
+<table>
+  <tr><th>Limite</th><th>Amélioration possible</th></tr>
+  <tr><td>Données anciennes (2017, 2022-2024), pas de flux temps réel</td><td>Connecteur compteurs / SCADA (le simulateur le remplace pour la démo)</td></tr>
+  <tr><td>Un seul PC : kind au lieu d'un vrai cluster, MLflow sur SQLite, pas de TLS</td><td>Cluster sur site ou cloud souverain, TLS, base PostgreSQL</td></tr>
+  <tr><td>Prévision ponctuelle</td><td>Prévision probabiliste (intervalles) pour le gestionnaire de réseau</td></tr>
+  <tr><td>Alerte par interrogation horaire</td><td>Webhook ou file de messages</td></tr>
+  <tr><td>Déploiement lancé à la main ; <code>/metrics</code> non exploité</td><td>GitOps (Argo CD) ; tableaux Prometheus / Grafana</td></tr>
+</table>
+<p class="say">Phrase de conclusion possible : « Ce qui compte, c'est que chaque étape, de la donnée à l'alerte, est automatisée,
+tracée et mesurée. Pour passer en production, on remplace le simulateur par un vrai connecteur : le reste ne change pas. »</p>
+
+<h2>10. Où trouver quoi</h2>
+<table>
+  <tr><th>Besoin</th><th>Fichier</th></tr>
+  <tr><td>La présentation</td><td><code>docs/presentation/GridCast_Maroc_soutenance.pptx</code></td></tr>
+  <tr><td>L'explication complète, technologie par technologie</td><td><code>docs/explication_projet.md</code></td></tr>
+  <tr><td>Le guide de la démo pas à pas</td><td><code>docs/guide_manuel/10_repetition_demo.md</code></td></tr>
+  <tr><td>Ce qui reste à faire</td><td><code>docs/guide_manuel/A_FAIRE_MAINTENANT.md</code></td></tr>
+  <tr><td>Le workflow Orange et ses captures</td><td><code>orange/eda_gridcast.ows</code>, <code>docs/captures/02_orange/</code></td></tr>
+  <tr><td>Les résultats mesurés</td><td><code>reports/metrics.json</code>, <code>reports/gates_report.json</code>, <code>reports/load_test_*.json</code>, <code>reports/simulation_heatwave.json</code></td></tr>
+  <tr><td>Les paramètres</td><td><code>params.yaml</code></td></tr>
+</table>
+
+</body>
+</html>
