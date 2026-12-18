@@ -277,8 +277,8 @@ const cell = (t, fill, color = HEX.dk1, bold = false) => ({ text: t, options: { 
 
   // ================= 9. What data taught =================
   s = slide("CONTENT", "Ce que les données nous ont appris",
-    "Quatre constats d'Orange qui ont guidé la modélisation. La charge d'hier à la même heure prédit très bien celle d'aujourd'hui : d'où les retards et la référence naïve. La relation avec la température n'est pas linéaire : d'où des modèles non linéaires. Le profil horaire a un creux la nuit et un pic le soir. Les retards sont corrélés entre eux : d'où la régularisation Ridge.");
-  const learn = [["06_scatter_lag24.png", "Hier prédit aujourd'hui", "→ retards 24 h et 168 h"],
+    "Quatre constats d'Orange qui ont guidé la modélisation. La charge d'hier à la même heure prédit très bien celle d'aujourd'hui : d'où le retard de 24 h. La relation avec la température n'est pas linéaire : d'où des modèles non linéaires. Le profil horaire a un creux la nuit et un pic le soir. Les retards sont corrélés entre eux : d'où la régularisation Ridge.");
+  const learn = [["06_scatter_lag24.png", "Hier prédit aujourd'hui", "→ retard de 24 h"],
     ["05_scatter_temperature.png", "Température : effet non linéaire", "→ modèles non linéaires"],
     ["07_profil_horaire.png", "Creux la nuit, pic le soir", "→ variable « heure »"],
     ["08_correlations.png", "Retards corrélés entre eux", "→ régularisation Ridge"]];

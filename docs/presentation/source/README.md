@@ -20,3 +20,7 @@ node build_deck.js
 powershell -File render.ps1 -Deck <chemin absolu du .pptx> -OutDir <dossier d'images>   # contrôle visuel via PowerPoint
 ```
 Sans reconstruire, on peut aussi coller les captures directement dans PowerPoint à la place des cadres.
+
+## Texte à lire (notes de l'orateur)
+
+Le texte à lire à voix haute pour chaque slide est dans `notes_lecture.py`. Après un `node build_deck.js`, relancer `python notes_lecture.py ../GridCast_Maroc_soutenance.pptx` pour le remettre dans les notes.
