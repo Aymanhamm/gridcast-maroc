@@ -98,7 +98,24 @@ function shift(s, dy) {
     const f = s[m].bind(s);
     s[m] = (...a) => { const o = a[a.length - 1]; if (o && typeof o.y === "number" && !o.placeholder) o.y += dy; return f(...a); };
   }
+  s._dy = dy;
   return s;
+}
+// absolute slide coordinates on a shifted slide
+const A = (s, y) => y - (s._dy || 0);
+// numbered marker centred on (cx, cy), absolute coordinates
+function mark(s, n, cx, cy, d = 0.3) {
+  s.addShape(pres.shapes.OVAL, { x: cx - d / 2, y: A(s, cy - d / 2), w: d, h: d, fill: { color: HEX.accent2 }, line: { color: HEX.lt1, width: 1.5 } });
+  s.addText(String(n), { isTextBox: true, x: cx - d / 2, y: A(s, cy - d / 2), w: d, h: d, fontSize: 12, bold: true, color: HEX.dk1, align: "center", valign: "middle", margin: 0 });
+}
+// legend: numbered items, absolute coordinates; items = [[n, text], ...] at ys
+function legend(s, x, w, items, ys, h, fs = 13) {
+  items.forEach(([n, t], i) => {
+    const y = ys[i];
+    s.addShape(pres.shapes.OVAL, { x, y: A(s, y + 0.02), w: 0.28, h: 0.28, fill: { color: HEX.accent2 }, line: { color: HEX.accent2 } });
+    s.addText(String(n), { isTextBox: true, x, y: A(s, y + 0.02), w: 0.28, h: 0.28, fontSize: 11, bold: true, color: HEX.dk1, align: "center", valign: "middle", margin: 0 });
+    text(s, t, { x: x + 0.4, y: A(s, y), w: w - 0.4, h, fontSize: fs, color: C.text1 });
+  });
 }
 function shadow() { return { type: "outer", color: "000000", opacity: 0.12, blur: 6, offset: 2, angle: 90 }; }
 function card(s, x, y, w, h, fill = C.background2) {
@@ -177,7 +194,7 @@ const cell = (t, fill, color = HEX.dk1, bold = false) => ({ text: t, options: { 
   // ================= 3. MLOps loop =================
   s = slide("CONTENT", "Le MLOps : une boucle, pas un modèle",
     "Idée centrale du projet : un modèle seul vieillit. Le MLOps, c'est la boucle complète qui le garde utile : données versionnées, entraînement tracé, validation automatique, déploiement sans coupure, service aux utilisateurs, surveillance, et retour à l'entraînement quand le monde change. Chaque étape correspond à un outil du projet ; la suite de la présentation suit cette boucle.");
-  lead(s, "Un modèle entraîné une fois se dégrade avec le temps. Le MLOps est la boucle qui l'entoure : versionner, entraîner, valider, déployer, servir, surveiller, puis recommencer quand il le faut.");
+  lead(s, "Un modèle se dégrade avec le temps. Le MLOps l'entoure d'une boucle automatisée : CI (tests et contrôles automatiques), CD (déploiement sans coupure) et CT (réentraînement continu quand les données changent).");
   {
     const cx = 6.67, cy = 4.1, rx = 3.9, ry = 1.95, bw = 2.4, bh = 0.9;
     const steps6 = [["1 · Données", "DVC"], ["2 · Entraînement", "MLflow"], ["3 · Validation", "quality gates"],
@@ -189,6 +206,11 @@ const cell = (t, fill, color = HEX.dk1, bold = false) => ({ text: t, options: { 
       arrow(s, a1 + (a2 - a1) * t0, b1 + (b2 - b1) * t0, a1 + (a2 - a1) * t1, b1 + (b2 - b1) * t1, i === 5 ? HEX.accent3 : HEX.accent5);
     }
     for (let i = 0; i < 6; i++) box(s, pos[i][0] - bw / 2, pos[i][1] - bh / 2, bw, bh, steps6[i][0], steps6[i][1], i === 5 ? C.accent3 : (i % 2 ? C.text2 : C.accent1));
+    for (const [i, tag] of [[2, "CI"], [3, "CD"], [5, "CT"]]) {
+      const px = pos[i][0] + bw / 2 - 0.4, py = pos[i][1] - bh / 2 - 0.2;
+      s.addShape(pres.shapes.ROUNDED_RECTANGLE, { x: px, y: py, w: 0.62, h: 0.36, rectRadius: 0.08, fill: { color: HEX.accent2 }, line: { color: HEX.lt1, width: 1.5 } });
+      text(s, tag, { x: px, y: py, w: 0.62, h: 0.36, fontSize: 14, bold: true, color: C.text1, align: "center", valign: "middle" });
+    }
     await iconDot(s, fa.FaSyncAlt, cx - 0.4, cy - 0.6, 0.8, C.accent2, HEX.dk1);
     text(s, "boucle fermée", { x: cx - 1.2, y: cy + 0.3, w: 2.4, h: 0.4, fontSize: 16, bold: true, color: C.text2, align: "center" });
   }
@@ -394,14 +416,17 @@ const cell = (t, fill, color = HEX.dk1, bold = false) => ({ text: t, options: { 
     "Deux flows déployés sur un work pool, exécutés par un worker conteneurisé. retrain enchaîne dvc repro, l'enregistrement des challengers, les gates et la promotion, et publie le tableau des gates comme artefact. drift_check calcule la dérive et déclenche retrain si besoin. Pourquoi pas un simple cron ? Historique, état de chaque tâche, reprises, paramètres, un flow qui en déclenche un autre.");
   lead(s, "Prefect lance les tâches tout seul, à heure fixe. La capture montre l'historique des exécutions : chaque point est un run, en vert quand il a réussi, avec la liste des derniers runs en dessous."); shift(s, 0.25);
   img(s, CAP + "/web/prefect_runs.png", 0.6, 1.4, 7.92, 4.95, "Interface Prefect : historique des runs");
-  card(s, 9.2, 1.4, 3.5, 2.4);
-  await iconDot(s, fa.FaSearch, 9.45, 1.6, 0.62, C.text2);
-  text(s, "Chaque jour", { x: 10.2, y: 1.65, w: 2.4, h: 0.5, fontSize: 19, bold: true, color: C.text2 });
-  text(s, "drift_check : le modèle se trompe-t-il plus ?", { x: 9.45, y: 2.45, w: 3.1, h: 1.2, fontSize: 16 });
-  card(s, 9.2, 4.05, 3.5, 2.3);
-  await iconDot(s, fa.FaSyncAlt, 9.45, 4.25, 0.62, C.accent3);
-  text(s, "Chaque semaine", { x: 10.2, y: 4.3, w: 2.45, h: 0.5, fontSize: 19, bold: true, color: C.text2 });
-  text(s, "retrain : réentraîner, contrôler, promouvoir", { x: 9.45, y: 5.1, w: 3.1, h: 1.2, fontSize: 16 });
+  card(s, 9.0, A(s, 1.65), 3.7, 1.3);
+  text(s, [{ text: "Chaque jour : ", options: { bold: true, color: C.text2 } }, { text: "drift_check", options: { breakLine: true } },
+    { text: "Chaque semaine : ", options: { bold: true, color: C.text2 } }, { text: "retrain", options: { breakLine: true } },
+    { text: "= entraînement continu (CT)", options: { bold: true, color: C.accent1, fontSize: 14 } }],
+    { x: 9.25, y: A(s, 1.65), w: 3.3, h: 1.3, fontSize: 16, valign: "middle", paraSpaceAfter: 6 });
+  card(s, 9.0, A(s, 3.15), 3.7, 3.45);
+  text(s, "Dans la capture", { x: 9.25, y: A(s, 3.3), w: 3.3, h: 0.4, fontSize: 16, bold: true, color: C.text2 });
+  legend(s, 9.25, 3.3, [[1, "Le graphique : chaque point est un run, vert = réussi. En bas la date, à gauche la durée."],
+    [2, "La liste : les derniers runs de drift_check, chacun « Completed », avec date et durée."],
+    [3, "« auto-scheduled » : lancé par le planning, sans personne."]], [3.85, 4.8, 5.75], 0.85);
+  mark(s, 1, 3.83, 3.92); mark(s, 2, 3.72, 5.58); mark(s, 3, 6.54, 5.66);
 
   // ================= 16. API =================
   section = "Production";
@@ -410,27 +435,35 @@ const cell = (t, fill, color = HEX.dk1, bold = false) => ({ text: t, options: { 
     "Sortie réelle du terminal. dvc status : seul train est à refaire, car le rejeu a avancé train.cutoff. /ready ne passe à 200 qu'après chargement et préchauffage des 7 modèles : c'est ce qui permet à Kubernetes de ne pas envoyer de trafic trop tôt. /forecast renvoie 24 valeurs, la version du modèle et la source météo. La clé n'est jamais stockée en clair : seule son empreinte SHA-256 est dans la configuration ; 60 requêtes/min par clé, CORS restreint, conteneur non-root. Swagger interactif sur /docs.");
   lead(s, "La capture est la sortie réelle du terminal : DVC indique ce qui reste à recalculer, /ready confirme que les 7 modèles sont chargés, et /forecast renvoie les 24 valeurs de demain.");
   img(s, CAP + "/web/terminal_pipeline_api.png", 0.6, 1.65, 11.24, 3.4, "Terminal : dvc status, /ready, /forecast");
-  const api = [[fa.FaCheckCircle, "/ready", "7 modèles chargés"], [fa.FaBolt, "/forecast", "24 valeurs + version du modèle"], [fa.FaKey, "Clé X-API-Key", "empreinte SHA-256, 60 req/min"]];
+  const api = [["dvc status", "seule l'étape train est à refaire : le code des modèles a changé"],
+    ["/ready", "7 modèles chargés sur 7, aucune erreur"],
+    ["/forecast", "appel avec la clé ; réponse : modèle v9 « champion » + 24 valeurs"]];
   for (let i = 0; i < 3; i++) {
     const x = 0.6 + i * 4.1;
     card(s, x, 5.35, 3.85, 1.3, C.background2);
-    await iconDot(s, api[i][0], x + 0.2, 5.65, 0.65, i === 2 ? C.accent3 : C.accent1);
-    text(s, api[i][1], { x: x + 1.05, y: 5.45, w: 2.7, h: 0.5, fontSize: 17, bold: true, color: C.text2 });
-    text(s, api[i][2], { x: x + 1.05, y: 5.95, w: 2.7, h: 0.6, fontSize: 14, color: C.accent5 });
+    s.addShape(pres.shapes.OVAL, { x: x + 0.25, y: 5.72, w: 0.55, h: 0.55, fill: { color: HEX.accent2 }, line: { color: HEX.accent2 } });
+    text(s, String(i + 1), { x: x + 0.25, y: 5.72, w: 0.55, h: 0.55, fontSize: 18, bold: true, color: C.text1, align: "center", valign: "middle" });
+    text(s, api[i][0], { x: x + 1.05, y: 5.45, w: 2.7, h: 0.45, fontSize: 17, bold: true, color: C.text2 });
+    text(s, api[i][1], { x: x + 1.05, y: 5.9, w: 2.7, h: 0.7, fontSize: 13, color: C.accent5 });
   }
+  mark(s, 1, 5.0, 2.87, 0.26); mark(s, 2, 5.05, 3.3, 0.26); mark(s, 3, 10.75, 3.94);
 
   // ================= 17. Kubernetes =================
   s = slide("CONTENT", "Kubernetes : mise à jour sans coupure, mesurée",
     "Le Service répartit vers deux pods. Pendant un rolling update, Kubernetes crée un pod v2, attend qu'il soit ready (modèles chargés + préchauffés), puis seulement arrête un pod v1 (maxUnavailable 0, maxSurge 1). Le preStop fait répondre Connection: close pendant 10 s pour que les clients se reconnectent ailleurs. On ne prouve pas l'absence de coupure, on la mesure : un test de charge tourne pendant tout le déploiement. Image cassée : son pod ne devient jamais ready, il ne reçoit aucun trafic, puis rollback. Bug trouvé par la mesure : 1 erreur sur 5 269 avant le drainage keep-alive.");
-  lead(s, "L'API tourne en deux copies (pods). Pour une mise à jour, la nouvelle version démarre à côté et ne reçoit du trafic qu'une fois prête : les utilisateurs ne voient aucune coupure."); shift(s, 0.22);
-  box(s, 0.6, 3.1, 1.9, 1.1, "Clients", null, C.accent4);
-  box(s, 3.0, 3.1, 2.0, 1.1, "Service", "répartit", C.text2);
-  arrow(s, 2.5, 3.65, 3.0, 3.65);
+  lead(s, "Déploiement continu (CD) : l'API tourne en deux copies (pods). Pour une mise à jour, la nouvelle version démarre à côté et ne reçoit du trafic qu'une fois prête : les utilisateurs ne voient aucune coupure."); shift(s, 0.22);
+  box(s, 0.6, 2.85, 1.9, 1.1, "Clients", null, C.accent4);
+  box(s, 3.0, 2.85, 2.0, 1.1, "Service", "répartit", C.text2);
+  arrow(s, 2.5, 3.4, 3.0, 3.4);
   box(s, 5.6, 1.6, 2.3, 1.0, "pod v1", "en service", C.accent1);
-  box(s, 5.6, 3.15, 2.3, 1.0, "pod v1", "en service", C.accent1);
-  box(s, 5.6, 4.7, 2.3, 1.0, "pod v2", "attend d'être prêt", C.accent2, C.text1);
-  arrow(s, 5.0, 3.65, 5.6, 2.1); arrow(s, 5.0, 3.65, 5.6, 3.65);
-  s.addShape(pres.shapes.LINE, { x: 5.0, y: 3.65, w: 0.6, h: 1.55, line: { color: HEX.accent5, width: 1.5, dashType: "dash", endArrowType: "triangle" } });
+  box(s, 5.6, 2.85, 2.3, 1.0, "pod v1", "en service", C.accent1);
+  box(s, 5.6, 4.1, 2.3, 1.0, "pod v2", "attend d'être prêt", C.accent2, C.text1);
+  arrow(s, 5.0, 3.4, 5.6, 2.1); arrow(s, 5.0, 3.4, 5.6, 3.35);
+  s.addShape(pres.shapes.LINE, { x: 5.0, y: 3.4, w: 0.6, h: 1.2, line: { color: HEX.accent5, width: 1.5, dashType: "dash", endArrowType: "triangle" } });
+  mark(s, 1, 7.9, 4.32); mark(s, 2, 5.3, 4.22); mark(s, 3, 7.9, 1.82);
+  legend(s, 0.6, 7.6, [[1, "La nouvelle version (pod v2) démarre à côté des deux pods v1, sans les toucher."],
+    [2, "Le Service ne lui envoie du trafic (flèche pointillée) qu'une fois prête : modèles chargés."],
+    [3, "Ensuite seulement, un pod v1 s'arrête ; on recommence jusqu'à ce que tout soit en v2."]], [5.55, 5.93, 6.31], 0.36);
   card(s, 8.5, 1.45, 4.2, 2.3);
   bigStat(s, 8.8, 1.6, 3.7, "0 erreur", "sur 3 652 requêtes pendant la mise à jour v1 → v2", C.accent1, 44);
   card(s, 8.5, 4.0, 4.2, 2.3);
@@ -468,12 +501,14 @@ const cell = (t, fill, color = HEX.dk1, bold = false) => ({ text: t, options: { 
       catAxisLabelColor: HEX.accent5, valAxisLabelColor: HEX.accent5, catAxisLabelFontSize: 13, valAxisLabelFontSize: 11,
       catAxisLabelFontFace: "+mn-lt", valAxisLabelFontFace: "+mn-lt", valGridLine: { color: "E3E8E5", size: 0.5 }, catGridLine: { style: "none" },
       showTitle: true, title: "Erreur des 7 derniers jours (%) vs seuil", titleFontSize: 14, titleColor: HEX.dk2, titleFontFace: "+mn-lt", valAxisMinVal: 0 });
-  const res = [["Quads", "dérive → promu", C.accent1], ["Smir", "sous le seuil → promu", C.accent1], ["Boussafou", "dérive → refusé", C.accent3]];
+  const res = [["Quads → promu", "8,2 % après la canicule, au-dessus du seuil de 6,7 % : dérive. Le nouveau modèle est meilleur.", C.accent1],
+    ["Smir → promu", "7,2 %, sous son seuil de 9,2 % : pas de dérive. Réentraîné avec les autres, le nouveau est meilleur.", C.accent1],
+    ["Boussafou → refusé", "7,9 %, au-dessus du seuil de 6,7 % : dérive. Le nouveau modèle est moins bon : l'ancien reste.", C.accent3]];
   for (let i = 0; i < 3; i++) {
     const y = 1.6 + i * 1.65;
-    card(s, 8.8, y, 3.9, 1.4, C.background2);
-    text(s, res[i][0], { x: 9.05, y: y + 0.15, w: 3.5, h: 0.5, fontSize: 20, bold: true, color: C.text2 });
-    text(s, res[i][1], { x: 9.05, y: y + 0.7, w: 3.5, h: 0.5, fontSize: 17, bold: true, color: res[i][2] });
+    card(s, 8.8, y, 3.9, 1.45, C.background2);
+    text(s, res[i][0], { x: 9.05, y: y + 0.1, w: 3.5, h: 0.4, fontSize: 18, bold: true, color: res[i][2] });
+    text(s, res[i][1], { x: 9.05, y: y + 0.52, w: 3.5, h: 0.85, fontSize: 13 });
   }
 
   // ================= 20. Interface (demo) =================
@@ -495,8 +530,14 @@ const cell = (t, fill, color = HEX.dk1, bold = false) => ({ text: t, options: { 
   lead(s, "Node-RED surveille les prévisions pour les exploitants. À gauche, le flux : chaque heure, il appelle l'API et compare le pic à la moyenne. À droite, le tableau de bord avec la courbe et l'alerte.");
   img(s, CAP + "/web/nodered_editor.png", 0.6, 1.65, 6.4, 4.0, "Flow Node-RED d'alerte de pic");
   img(s, CAP + "/web/nodered_dashboard.png", 7.3, 1.65, 5.4, 3.375, "Tableau de bord Node-RED");
-  card(s, 0.6, 5.85, 12.1, 0.85, C.background2);
-  text(s, "Chaque heure : prévision → pic > moyenne + seuil ?  →  alerte", { x: 0.85, y: 5.85, w: 11.6, h: 0.85, fontSize: 19, bold: true, color: C.text2, valign: "middle", align: "center" });
+  card(s, 0.6, 5.95, 12.1, 0.75, C.background2);
+  const seq = ["Chaque heure", "appel /forecast", "trouver le pic", "pic > moyenne + seuil ?", "alerte"];
+  text(s, seq.map((t, i) => [{ text: (i + 1) + " ", options: { bold: true, color: C.accent3 } }, { text: t + (i < 4 ? "   →   " : "") }]).flat(),
+    { x: 0.85, y: 5.95, w: 11.6, h: 0.75, fontSize: 17, bold: true, color: C.text2, valign: "middle", align: "center" });
+  mark(s, 1, 1.92, 2.2); mark(s, 2, 3.5, 2.27); mark(s, 3, 4.17, 2.27); mark(s, 4, 4.88, 2.13); mark(s, 5, 6.05, 2.23);
+  mark(s, 6, 8.58, 2.22); mark(s, 7, 8.58, 3.0);
+  legend(s, 7.3, 5.4, [[6, "Le message d'alerte : pic de 736 A à 22 h, +30 % sur la moyenne."],
+    [7, "La courbe prévue pour demain, heure par heure."]], [5.12, 5.5], 0.36, 12);
 
   // ================= 22. 8 steps verified =================
   s = slide("CONTENT", "Le reste de la chaîne : 8 étapes vérifiées",
@@ -522,9 +563,16 @@ const cell = (t, fill, color = HEX.dk1, bold = false) => ({ text: t, options: { 
     "Sortie réelle de python scripts/proofs.py, qui relit les rapports produits par les étapes 4 à 7 (reports/*.json). Étape 4 : la dérive apparaît sur Quads et Boussafou après la canicule. Étape 5 : les gates promeuvent Quads, Smir et Marrakech et gardent les autres champions (à MAPE égale, pas de promotion). Étapes 6 et 7 : 0 erreur sous charge. La qualité est aussi vérifiée par 49 tests pytest et 5 tests Flutter ; six vrais bugs ont été trouvés par ces mesures et les répétitions (keep-alive pendant le rolling update, refit FLAML avec une variable constante, port déjà pris, rollback non idempotent, connexion MLflow coupée, JVM H2O à court de mémoire).");
   lead(s, "La capture est la sortie réelle du script de preuves : il relit les rapports et affiche la dérive pendant la canicule, la décision des contrôles pour chaque série et les tests de charge sans erreur."); shift(s, 0.25);
   img(s, CAP + "/web/terminal_proofs.png", 0.6, 1.4, 8.72, 4.95, "Terminal : python scripts/proofs.py");
-  bigStat(s, 10.35, 1.45, 2.4, "49", "tests pytest", C.accent1, 44);
-  bigStat(s, 10.35, 3.2, 2.4, "5", "tests Flutter", C.accent4, 44);
-  bigStat(s, 10.35, 4.95, 2.4, "6", "bugs réels trouvés et corrigés", C.accent3, 44);
+  legend(s, 9.6, 3.1, [[1, "DÉRIVE : après la canicule, l'erreur de Quads et Boussafou dépasse le seuil."],
+    [2, "PROMU : le nouveau modèle passe les trois contrôles et remplace l'ancien."],
+    [3, "refusé : il n'est pas meilleur, l'ancien modèle reste en service."],
+    [4, "0 erreur : aucune requête perdue pendant les mises à jour Kubernetes."]], [1.7, 2.6, 3.5, 4.4], 0.85);
+  mark(s, 1, 5.05, 3.26); mark(s, 2, 6.45, 4.75); mark(s, 3, 7.6, 5.08); mark(s, 4, 4.83, 6.07);
+  const st = [["49", "tests pytest (CI)", C.accent1], ["5", "tests Flutter", C.accent4], ["6", "bugs corrigés", C.accent3]];
+  for (let i = 0; i < 3; i++) {
+    text(s, st[i][0], { x: 9.6 + i * 1.05, y: A(s, 5.45), w: 1.0, h: 0.6, fontSize: 30, bold: true, color: st[i][2], fontFace: THEME.headFontFace });
+    text(s, st[i][1], { x: 9.6 + i * 1.05, y: A(s, 6.05), w: 1.0, h: 0.5, fontSize: 11, color: C.accent5 });
+  }
 
   // ================= 24. Limits =================
   section = "Bilan";

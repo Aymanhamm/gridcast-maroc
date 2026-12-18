@@ -23,7 +23,9 @@ SCRIPTS = [
     "Ce schéma montre l'idée du projet : le MLOps est une boucle. "
     "Les données sont versionnées, l'entraînement est tracé, le modèle est validé, "
     "déployé, servi, puis surveillé. Quand ses erreurs augmentent, la boucle le réentraîne, "
-    "et ne le remplace que si le nouveau est meilleur.",
+    "et ne le remplace que si le nouveau est meilleur. "
+    "C'est ce qu'on appelle CI, CD et CT : l'intégration continue, avec les tests et les contrôles automatiques ; "
+    "le déploiement continu, sans coupure ; et l'entraînement continu, quand les données changent.",
     # 4 Architecture
     "Voici l'architecture complète. En haut, de gauche à droite : les données, le pipeline DVC, "
     "MLflow, les contrôles de qualité, puis l'API servie par Docker et Kubernetes, utilisée par "
@@ -86,7 +88,7 @@ SCRIPTS = [
     "avec la version du modèle utilisé. L'accès est protégé par une clé, "
     "limitée à soixante requêtes par minute.",
     # 17 Kubernetes
-    "Sur Kubernetes, l'API tourne sur deux pods. Pour une mise à jour, un nouveau pod démarre, "
+    "Sur Kubernetes, l'API tourne sur deux pods. C'est le déploiement continu : pour une mise à jour, un nouveau pod démarre, "
     "et l'ancien n'est arrêté que quand le nouveau est prêt. On l'a mesuré : "
     "zéro erreur sur 3 652 requêtes. Et avec une image volontairement cassée, "
     "le retour arrière s'est fait sans aucune erreur non plus.",
