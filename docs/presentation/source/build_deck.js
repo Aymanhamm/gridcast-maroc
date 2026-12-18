@@ -66,7 +66,7 @@ pres.defineSlideMaster({
   title: "CONTENT",
   background: { color: HEX.lt1 },
   objects: [
-    { placeholder: { options: { name: "title", type: "title", x: 0.6, y: 0.35, w: 12.1, h: 0.85, fontSize: 32, bold: true,
+    { placeholder: { options: { name: "title", type: "title", x: 0.6, y: 0.25, w: 12.1, h: 0.75, fontSize: 32, bold: true,
       color: C.text2, fontFace: THEME.headFontFace, valign: "middle", align: "left", margin: 0 }, text: "" } },
     { text: { text: "GridCast Maroc — MLOps de prévision de charge J+1",
       options: { x: 0.6, y: 6.98, w: 8, h: 0.3, fontSize: 10, color: C.accent5, margin: 0 } } },
@@ -90,6 +90,16 @@ function sect(title, subtitle, notes) {
   return s;
 }
 function text(s, t, o) { s.addText(t, Object.assign({ isTextBox: true, fontSize: 15, color: C.text1, valign: "top", margin: 0 }, o)); }
+// one-line explanation under the title
+function lead(s, t, w = 12.1) { text(s, t, { x: 0.6, y: 1.0, w, h: 0.36, fontSize: 15, color: C.accent5, valign: "middle" }); }
+// move everything added afterwards down by dy (room for the lead line)
+function shift(s, dy) {
+  for (const m of ["addText", "addShape", "addImage", "addChart", "addTable"]) {
+    const f = s[m].bind(s);
+    s[m] = (...a) => { const o = a[a.length - 1]; if (o && typeof o.y === "number" && !o.placeholder) o.y += dy; return f(...a); };
+  }
+  return s;
+}
 function shadow() { return { type: "outer", color: "000000", opacity: 0.12, blur: 6, offset: 2, angle: 90 }; }
 function card(s, x, y, w, h, fill = C.background2) {
   s.addShape(pres.shapes.ROUNDED_RECTANGLE, { x, y, w, h, rectRadius: 0.08, fill: { color: fill }, line: { color: fill }, shadow: shadow() });
@@ -147,12 +157,14 @@ const cell = (t, fill, color = HEX.dk1, bold = false) => ({ text: t, options: { 
   s.addText([{ text: "Prévoir la consommation électrique de demain, heure par heure", options: { breakLine: true, bold: true } },
     { text: "Une chaîne MLOps complète : de la donnée à l'alerte", options: { fontSize: 18 } }],
     { placeholder: "body" });
+  text(s, "Une plateforme qui prévoit, s'entraîne, se valide, se déploie et se surveille toute seule.", { x: 0.8, y: 5.4, w: 11.7, h: 0.5, fontSize: 17, italic: true, color: C.background2 });
   text(s, "EMSI — 5ᵉ année IA & Data Science · Projet MLOps · Décembre 2026", { x: 0.8, y: 6.5, w: 11, h: 0.4, fontSize: 14, color: C.background2 });
   s.addImage({ data: await icon(fa.FaBolt, HEX.accent2), x: 0.8, y: 1.0, w: 0.9, h: 0.9 });
 
   // ================= 2. Problem =================
   s = slide("CONTENT", "Le problème : prévoir demain, heure par heure",
     "L'opérateur réseau doit équilibrer production et consommation à chaque instant. La veille, il planifie la production du lendemain : il lui faut 24 valeurs horaires. Trop prévoir = gaspillage, sous-prévoir = délestage ou achats d'urgence. Notre sujet n'est pas seulement le modèle mais toute la chaîne MLOps autour : un modèle reproductible, remplacé sans coupure et seulement s'il est meilleur, surveillé quand le monde change. Contrainte : tout tourne sur un seul portable i5, 16 Go, sans GPU ni cloud.");
+  lead(s, "Le réseau doit produire, à chaque heure, exactement ce qui sera consommé : il faut donc prévoir la veille.");
   bigStat(s, 0.9, 1.9, 3.6, "24", "valeurs horaires à prévoir, la veille (J+1)", C.accent1, 72);
   bigStat(s, 4.9, 1.9, 3.6, "7", "séries marocaines : Tétouan, Laâyoune, Boujdour, Foum El Oued, Marrakech", C.accent4, 72);
   bigStat(s, 8.9, 1.9, 3.8, "1", "seul portable : i5, 16 Go, sans GPU ni cloud", C.accent2, 72);
@@ -165,8 +177,9 @@ const cell = (t, fill, color = HEX.dk1, bold = false) => ({ text: t, options: { 
   // ================= 3. MLOps loop =================
   s = slide("CONTENT", "Le MLOps : une boucle, pas un modèle",
     "Idée centrale du projet : un modèle seul vieillit. Le MLOps, c'est la boucle complète qui le garde utile : données versionnées, entraînement tracé, validation automatique, déploiement sans coupure, service aux utilisateurs, surveillance, et retour à l'entraînement quand le monde change. Chaque étape correspond à un outil du projet ; la suite de la présentation suit cette boucle.");
+  lead(s, "Un modèle figé se dégrade : la boucle le détecte, le réentraîne et ne le remplace que s'il est meilleur.");
   {
-    const cx = 6.67, cy = 3.85, rx = 3.9, ry = 1.95, bw = 2.4, bh = 0.9;
+    const cx = 6.67, cy = 4.0, rx = 3.9, ry = 1.95, bw = 2.4, bh = 0.9;
     const steps6 = [["1 · Données", "DVC"], ["2 · Entraînement", "MLflow"], ["3 · Validation", "quality gates"],
       ["4 · Déploiement", "Docker, Kubernetes"], ["5 · Service", "API, app, Node-RED"], ["6 · Surveillance", "dérive, Prefect"]];
     const pos = [-90, -30, 30, 90, 150, 210].map(a => [cx + rx * Math.cos(a * Math.PI / 180), cy + ry * Math.sin(a * Math.PI / 180)]);
@@ -179,12 +192,11 @@ const cell = (t, fill, color = HEX.dk1, bold = false) => ({ text: t, options: { 
     await iconDot(s, fa.FaSyncAlt, cx - 0.4, cy - 0.6, 0.8, C.accent2, HEX.dk1);
     text(s, "boucle fermée", { x: cx - 1.2, y: cy + 0.3, w: 2.4, h: 0.4, fontSize: 16, bold: true, color: C.text2, align: "center" });
   }
-  text(s, "Un modèle figé se dégrade : la boucle le détecte, le réentraîne et ne le remplace que s'il est meilleur.",
-    { x: 0.6, y: 6.35, w: 12.1, h: 0.45, fontSize: 16, italic: true, color: C.accent1, align: "center" });
 
   // ================= 4. Architecture =================
   s = slide("CONTENT", "Architecture d'ensemble",
     "Parcourez le schéma de gauche à droite : les données sont versionnées par DVC, l'entraînement est suivi dans MLflow, le registre et les gates décident du champion, l'API le sert en Docker puis Kubernetes. En bas, la boucle de surveillance : le simulateur fait arriver les données, drift_check détecte la dérive et relance retrain via Prefect. Les clients Flutter et Node-RED consomment l'API. Docker Compose lance toute la pile en une commande (make up) : MLflow :5000, API :8000, Prefect :4200, web :8081.");
+  lead(s, "En haut, la donnée devient un modèle servi aux utilisateurs ; en bas, la surveillance relance l'entraînement."); shift(s, 0.15);
   box(s, 0.6, 1.5, 2.2, 1.0, "Données", "UCI, Marrakech, Open-Meteo", C.accent4);
   box(s, 3.3, 1.5, 2.2, 1.0, "DVC", "clean → … → evaluate");
   box(s, 6.0, 1.5, 2.2, 1.0, "MLflow", "runs + registre");
@@ -209,6 +221,7 @@ const cell = (t, fill, color = HEX.dk1, bold = false) => ({ text: t, options: { 
   pres.addSection({ title: section });
   s = slide("CONTENT", "Sept séries, trois sources, une météo commune",
     "Trois jeux publics ou fournis, de périodes et d'unités différentes (kW pour Tétouan, ampères pour le Sud) : c'est une raison de choisir la MAPE, en %, comme métrique principale. La météo horaire (température, humidité, vent) vient d'Open-Meteo pour chaque ville : API archive pour l'historique, API forecast pour demain. Le nettoyage remet tout au pas horaire et documente les défauts (reports/data_quality.json).");
+  lead(s, "Les unités diffèrent (kilowatts, ampères) : on mesure donc l'erreur en pourcentage, la MAPE.");
   const src = [[fa.FaCity, "Tétouan", "2017 · kW", "Quads, Smir, Boussafou", C.accent1],
     [fa.FaSun, "Sud saharien", "2022–2024 · A", "Laâyoune, Boujdour, Foum El Oued", C.accent2],
     [fa.FaMapMarkerAlt, "Marrakech", "2023", "grande ville, climat chaud", C.accent3]];
@@ -228,6 +241,7 @@ const cell = (t, fill, color = HEX.dk1, bold = false) => ({ text: t, options: { 
   // ================= 6. No leakage =================
   s = slide("CONTENT", "Aucune triche : on n'utilise que ce qu'on sait la veille",
     "Point clé du jury : la fuite de données. On prévoit J+1 la veille, donc la charge de J+1 est inconnue : tous les retards font au moins 24 h (charge de la veille et de la semaine passée à la même heure, moyenne glissante décalée). Variables : retards, calendrier (heure, jour, week-end, fériés, Ramadan) et météo de J+1, qui est une prévision disponible la veille. À l'inférence, la charge du jour prévu est effacée avant le calcul, et un test le vérifie.");
+  lead(s, "Pour prévoir demain, on n'utilise que des données connues la veille ; sinon le score serait faussement bon.");
   const tl = [["J-7", C.accent4, "même heure, semaine passée"], ["J-1", C.accent4, "même heure, la veille"],
     ["J", C.accent1, "aujourd'hui : connu"], ["J+1", C.accent3, "à prévoir : inconnu"]];
   for (let i = 0; i < 4; i++) {
@@ -246,6 +260,7 @@ const cell = (t, fill, color = HEX.dk1, bold = false) => ({ text: t, options: { 
   // ================= 7. DVC =================
   s = slide("CONTENT", "DVC : tout refaire à l'identique",
     "dvc.yaml décrit six étapes avec leurs entrées (code, données, paramètres) et sorties. dvc repro ne recalcule que ce qui a changé ; dvc.lock garde l'empreinte de tout. Git versionne le code et les empreintes ; le contenu des fichiers lourds est dans le remote DVC. Avec git checkout + dvc pull + dvc repro, n'importe qui retrouve exactement le même modèle.");
+  lead(s, "DVC enregistre chaque étape avec ses entrées et ses sorties : on peut refaire exactement le même modèle.");
   const steps = ["clean", "weather", "prepare", "features", "train", "evaluate"];
   const sub = ["charge nettoyée", "météo", "charge + météo", "retards, calendrier", "backtest + MLflow", "métriques"];
   for (let i = 0; i < 6; i++) {
@@ -262,7 +277,8 @@ const cell = (t, fill, color = HEX.dk1, bold = false) => ({ text: t, options: { 
   // ================= 8. Orange workflow =================
   s = slide("CONTENT", "Orange : explorer les données avant de coder",
     "Avant d'écrire le pipeline, on explore les données avec Orange, sans code. Le workflow charge le fichier préparé, filtre une série, puis enchaîne statistiques, distributions, nuages de points, profil horaire, corrélations et comparaison de modèles. Orange sert à comprendre et à prototyper vite ; le pipeline Python, lui, est versionné, tracé et déployable : c'est lui qui part en production.");
-  imgOr(s, CAP + "/02_orange/01_workflow.png", 0.6, 1.4, 5.3, 5.25, "Workflow Orange d'exploration");
+  lead(s, "À gauche, le workflow Orange : on comprend les données sans code, avant d'écrire le pipeline."); shift(s, 0.15);
+  imgOr(s, CAP + "/02_orange/01_workflow.png", 0.6, 1.4, 5.05, 5.0, "Workflow Orange d'exploration");
   const orangeSteps = [[fa.FaTable, "Statistiques", "ordres de grandeur, 0 valeur manquante"],
     [fa.FaChartBar, "Distributions", "effet week-end et Ramadan"],
     [fa.FaBraille, "Nuages de points", "charge vs température, vs veille"],
@@ -273,11 +289,12 @@ const cell = (t, fill, color = HEX.dk1, bold = false) => ({ text: t, options: { 
     text(s, orangeSteps[i][1], { x: 7.45, y: y + 0.05, w: 5.2, h: 0.45, fontSize: 19, bold: true, color: C.text2 });
     text(s, orangeSteps[i][2], { x: 7.45, y: y + 0.5, w: 5.2, h: 0.45, fontSize: 15, color: C.accent5 });
   }
-  text(s, "Orange pour comprendre · Python + DVC + MLflow pour produire", { x: 6.5, y: 6.25, w: 6.2, h: 0.4, fontSize: 15, italic: true, color: C.accent1 });
+  text(s, "Orange pour comprendre · Python + DVC + MLflow pour produire", { x: 6.5, y: 6.3, w: 6.2, h: 0.4, fontSize: 15, italic: true, color: C.accent1 });
 
   // ================= 9. What data taught =================
   s = slide("CONTENT", "Ce que les données nous ont appris",
     "Quatre constats d'Orange qui ont guidé la modélisation. La charge d'hier à la même heure prédit très bien celle d'aujourd'hui : d'où le retard de 24 h. La relation avec la température n'est pas linéaire : d'où des modèles non linéaires. Le profil horaire a un creux la nuit et un pic le soir. Les retards sont corrélés entre eux : d'où la régularisation Ridge.");
+  lead(s, "Chaque graphique d'Orange a guidé un choix de modélisation, écrit à droite de l'image."); shift(s, 0.15);
   const learn = [["06_scatter_lag24.png", "Hier prédit aujourd'hui", "→ retard de 24 h"],
     ["05_scatter_temperature.png", "Température : effet non linéaire", "→ modèles non linéaires"],
     ["07_profil_horaire.png", "Creux la nuit, pic le soir", "→ variable « heure »"],
@@ -292,6 +309,7 @@ const cell = (t, fill, color = HEX.dk1, bold = false) => ({ text: t, options: { 
   // ================= 10. Orange test & score =================
   s = slide("CONTENT", "Premier verdict d'Orange : le modèle simple gagne",
     "Dans Orange, on compare régression linéaire, Random Forest et kNN sur Tétouan Quads, avec un découpage temporel : entraînement de janvier à septembre, test d'octobre à décembre. Résultat : régression linéaire 3,16 %, Random Forest 3,41 %, kNN 3,59 % de MAPE ; le modèle linéaire gagne parce que les retards portent l'essentiel de l'information. Jamais de validation croisée aléatoire : elle mélangerait passé et futur. Le pipeline confirme ces ordres de grandeur (meilleur Quads : 3,50 %) et va plus loin avec le backtest glissant et l'AutoML.");
+  lead(s, "Le tableau d'Orange compare trois modèles sur Tétouan Quads : plus la MAPE est basse, mieux c'est."); shift(s, 0.15);
   imgOr(s, CAP + "/02_orange/10_test_and_score_zoom.png", 0.6, 1.5, 7.6, 3.68, "Orange Test and Score : MAPE par modèle sur le jeu de test");
   text(s, "Apprentissage janvier → septembre, test octobre → décembre : jamais de mélange passé / futur.",
     { x: 0.6, y: 5.4, w: 7.6, h: 0.8, fontSize: 15, italic: true, color: C.accent1 });
@@ -303,6 +321,7 @@ const cell = (t, fill, color = HEX.dk1, bold = false) => ({ text: t, options: { 
   pres.addSection({ title: section });
   s = slide("CONTENT", "Comment on teste un modèle : le backtest glissant",
     "Quatre candidats par série : la référence naïve J-7 (demain = la semaine dernière à la même heure), Ridge (linéaire régularisé), FLAML (AutoML léger : LightGBM, XGBoost, Random Forest en 30 s) et H2O AutoML (étalon, non servi car il exige une machine Java de 2 à 3 Go par pod). Le backtest walk-forward est la seule évaluation honnête d'une série temporelle : on entraîne sur le passé et on teste sur le mois suivant, six fois. La note est la MAPE, erreur moyenne en %, lisible par le métier ; on suit aussi RMSE, l'erreur sur le pic et le gain sur la référence.");
+  lead(s, "Chaque ligne est un tour : on entraîne sur le passé (vert), puis on teste sur le mois suivant (jaune)."); shift(s, 0.15);
   const models = [["Référence J-7", C.accent5], ["Ridge", C.accent4], ["FLAML", C.accent1], ["H2O AutoML", C.text2]];
   for (let i = 0; i < 4; i++) box(s, 0.6 + i * 3.08, 1.45, 2.85, 0.75, models[i][0], null, models[i][1]);
   for (let k = 0; k < 6; k++) {
@@ -320,11 +339,12 @@ const cell = (t, fill, color = HEX.dk1, bold = false) => ({ text: t, options: { 
   // ================= 12. Results =================
   s = slide("CONTENT", "Tous les modèles battent la référence naïve",
     "Lecture du graphique : en vert clair la référence J-7, en vert foncé le meilleur modèle. Gains de 20 à 46 %. Foum El Oued reste la plus difficile (petit réseau, charge irrégulière). Meilleur modèle : H2O pour Quads, Smir, Laâyoune et Boujdour ; Ridge pour Boussafou et Foum El Oued ; FLAML pour Marrakech. L'API sert le meilleur modèle hors H2O. Un modèle simple bien nourri en variables peut battre l'AutoML.");
+  lead(s, "Pour chaque série : la référence naïve (vert clair) et le meilleur modèle (vert foncé). Plus bas = mieux."); shift(s, 0.15);
   const series = ["Tétouan Quads", "Tétouan Smir", "Tétouan Boussafou", "Laâyoune", "Boujdour", "Foum El Oued", "Marrakech"];
   s.addChart(pres.charts.BAR, [
     { name: "Référence naïve J-7", labels: series, values: [4.51, 6.43, 9.84, 6.33, 11.02, 25.80, 11.92] },
     { name: "Meilleur modèle", labels: series, values: [3.50, 5.13, 5.32, 4.28, 7.20, 14.94, 8.75] }],
-    { x: 0.6, y: 1.4, w: 8.8, h: 5.3, barDir: "col", barGrouping: "clustered", chartColors: [HEX.accent6, HEX.accent1],
+    { x: 0.6, y: 1.4, w: 8.8, h: 5.05, barDir: "col", barGrouping: "clustered", chartColors: [HEX.accent6, HEX.accent1],
       showValue: true, dataLabelPosition: "outEnd", dataLabelFontSize: 11, dataLabelFormatCode: "0.0", dataLabelColor: HEX.dk1,
       dataLabelFontFace: "+mn-lt", showLegend: true, legendPos: "t", legendFontSize: 12, legendFontFace: "+mn-lt",
       catAxisLabelColor: HEX.accent5, valAxisLabelColor: HEX.accent5, catAxisLabelFontSize: 11, valAxisLabelFontSize: 11,
@@ -337,7 +357,8 @@ const cell = (t, fill, color = HEX.dk1, bold = false) => ({ text: t, options: { 
   // ================= 13. MLflow =================
   s = slide("CONTENT", "MLflow : chaque modèle est tracé et versionné",
     "Montrez la capture : le modèle load-tetouan-quads, ses versions, l'alias champion et ses tags (train_end, data_md5, run_id, mape, promoted_at). Un run par série et par modèle (paramètres, métriques, graphiques). Traçabilité complète : une réponse de l'API donne la version, la version donne le run, le run donne le commit et l'empreinte des données.");
-  img(s, CAP + "/web/mlflow_model_quads.png", 0.6, 1.4, 8.2, 5.125, "Registre MLflow : load-tetouan-quads @champion");
+  lead(s, "Le registre MLflow : chaque version du modèle garde son score, ses données et son run d'entraînement."); shift(s, 0.15);
+  img(s, CAP + "/web/mlflow_model_quads.png", 0.6, 1.4, 7.92, 4.95, "Registre MLflow : load-tetouan-quads @champion");
   card(s, 9.2, 1.4, 3.5, 2.35);
   await iconDot(s, fa.FaTrophy, 9.45, 1.6, 0.62, C.accent2, HEX.dk1);
   text(s, "@champion", { x: 10.2, y: 1.65, w: 2.4, h: 0.5, fontSize: 20, bold: true, color: C.text2 });
@@ -350,6 +371,7 @@ const cell = (t, fill, color = HEX.dk1, bold = false) => ({ text: t, options: { 
   // ================= 14. Gates =================
   s = slide("CONTENT", "Un modèle n'est remplacé que s'il est meilleur",
     "Trois contrôles automatiques (quality gates, réglés dans params.yaml) avant toute promotion du challenger en champion. S'ils passent tous, l'alias @champion bouge et l'API charge la nouvelle version ; sinon l'ancien champion reste en place. Exemple réel après la canicule simulée : Quads et Smir promus, Boussafou refusé car son challenger était légèrement moins bon (4,56 % contre 4,45 %). C'est le comportement voulu : aucune régression en production.");
+  lead(s, "Trois contrôles automatiques avant de promouvoir un nouveau modèle ; le tableau montre un cas réel."); shift(s, 0.15);
   const gates = [[fa.FaChartLine, "Mieux que le champion", "MAPE plus basse"],
     [fa.FaBolt, "Bat la référence de 10 %", "sinon il n'apporte rien"],
     [fa.FaClock, "Rapide", "p95 < 100 ms pour 24 h"]];
@@ -370,7 +392,8 @@ const cell = (t, fill, color = HEX.dk1, bold = false) => ({ text: t, options: { 
   // ================= 15. Prefect =================
   s = slide("CONTENT", "Prefect : la boucle tourne toute seule",
     "Deux flows déployés sur un work pool, exécutés par un worker conteneurisé. retrain enchaîne dvc repro, l'enregistrement des challengers, les gates et la promotion, et publie le tableau des gates comme artefact. drift_check calcule la dérive et déclenche retrain si besoin. Pourquoi pas un simple cron ? Historique, état de chaque tâche, reprises, paramètres, un flow qui en déclenche un autre.");
-  img(s, CAP + "/web/prefect_runs.png", 0.6, 1.4, 8.2, 5.125, "Interface Prefect : historique des runs");
+  lead(s, "La capture montre l'historique des exécutions dans Prefect : chaque run et son état."); shift(s, 0.15);
+  img(s, CAP + "/web/prefect_runs.png", 0.6, 1.4, 7.92, 4.95, "Interface Prefect : historique des runs");
   card(s, 9.2, 1.4, 3.5, 2.4);
   await iconDot(s, fa.FaSearch, 9.45, 1.6, 0.62, C.text2);
   text(s, "Chaque jour", { x: 10.2, y: 1.65, w: 2.4, h: 0.5, fontSize: 19, bold: true, color: C.text2 });
@@ -385,7 +408,8 @@ const cell = (t, fill, color = HEX.dk1, bold = false) => ({ text: t, options: { 
   pres.addSection({ title: section });
   s = slide("CONTENT", "L'API : la prévision en une requête",
     "Sortie réelle du terminal. dvc status : seul train est à refaire, car le rejeu a avancé train.cutoff. /ready ne passe à 200 qu'après chargement et préchauffage des 7 modèles : c'est ce qui permet à Kubernetes de ne pas envoyer de trafic trop tôt. /forecast renvoie 24 valeurs, la version du modèle et la source météo. La clé n'est jamais stockée en clair : seule son empreinte SHA-256 est dans la configuration ; 60 requêtes/min par clé, CORS restreint, conteneur non-root. Swagger interactif sur /docs.");
-  img(s, CAP + "/web/terminal_pipeline_api.png", 0.6, 1.4, 12.1, 3.66, "Terminal : dvc status, /ready, /forecast");
+  lead(s, "Sortie réelle du terminal : l'API est prête, puis renvoie les 24 valeurs de demain et la version du modèle.");
+  img(s, CAP + "/web/terminal_pipeline_api.png", 0.6, 1.55, 11.57, 3.5, "Terminal : dvc status, /ready, /forecast");
   const api = [[fa.FaCheckCircle, "/ready", "7 modèles chargés"], [fa.FaBolt, "/forecast", "24 valeurs + version du modèle"], [fa.FaKey, "Clé X-API-Key", "empreinte SHA-256, 60 req/min"]];
   for (let i = 0; i < 3; i++) {
     const x = 0.6 + i * 4.1;
@@ -398,6 +422,7 @@ const cell = (t, fill, color = HEX.dk1, bold = false) => ({ text: t, options: { 
   // ================= 17. Kubernetes =================
   s = slide("CONTENT", "Kubernetes : mise à jour sans coupure, mesurée",
     "Le Service répartit vers deux pods. Pendant un rolling update, Kubernetes crée un pod v2, attend qu'il soit ready (modèles chargés + préchauffés), puis seulement arrête un pod v1 (maxUnavailable 0, maxSurge 1). Le preStop fait répondre Connection: close pendant 10 s pour que les clients se reconnectent ailleurs. On ne prouve pas l'absence de coupure, on la mesure : un test de charge tourne pendant tout le déploiement. Image cassée : son pod ne devient jamais ready, il ne reçoit aucun trafic, puis rollback. Bug trouvé par la mesure : 1 erreur sur 5 269 avant le drainage keep-alive.");
+  lead(s, "Le nouveau pod ne reçoit du trafic qu'une fois prêt : les utilisateurs ne voient aucune coupure."); shift(s, 0.12);
   box(s, 0.6, 3.1, 1.9, 1.1, "Clients", null, C.accent4);
   box(s, 3.0, 3.1, 2.0, 1.1, "Service", "répartit", C.text2);
   arrow(s, 2.5, 3.65, 3.0, 3.65);
@@ -414,6 +439,7 @@ const cell = (t, fill, color = HEX.dk1, bold = false) => ({ text: t, options: { 
   // ================= 18. Drift =================
   s = slide("CONTENT", "Détecter la dérive : le monde change",
     "Une fois en production, on compare la MAPE glissante sur 7 jours du champion, calculée sur les données arrivées après son entraînement, à un seuil propre à chaque modèle. Le facteur 1,5 tolère la variabilité normale ; le plancher de 5 % évite les fausses alertes. Faute de flux temps réel, le simulateur rejoue Tétouan 2017 semaine par semaine à partir du 1er octobre ; l'option canicule ajoute +6 °C du 16 au 21 octobre et +3 % de charge par °C, soit +18 %. Honnêteté : cette sensibilité à la chaleur est une hypothèse de scénario (params.yaml), non mesurable sur 2017.");
+  lead(s, "Quand le modèle se trompe nettement plus que d'habitude, c'est une dérive : il faut le réentraîner."); shift(s, 0.15);
   card(s, 0.6, 1.5, 12.1, 1.5, C.text2);
   text(s, "dérive  ⇔  erreur des 7 derniers jours  >  1,5 × erreur normale du modèle",
     { x: 0.8, y: 1.5, w: 11.7, h: 1.5, fontSize: 24, bold: true, color: C.background1, align: "center", valign: "middle", fontFace: THEME.headFontFace });
@@ -431,11 +457,12 @@ const cell = (t, fill, color = HEX.dk1, bold = false) => ({ text: t, options: { 
   // ================= 19. Heatwave result =================
   s = slide("CONTENT", "Canicule simulée : la boucle réagit seule",
     "Avant la canicule, les trois séries sont largement sous leur seuil. Après, Quads et Boussafou le dépassent ; Smir, dont le seuil est plus haut, non. Le réentraînement promeut Quads et Smir et refuse Boussafou. Une semaine plus tard, Boussafou est revenu sous son seuil ; Quads reste au-dessus à cause de l'effet d'écho des retards J-7 (le modèle « se souvient » des jours chauds pendant une semaine).");
+  lead(s, "Après la canicule, l'erreur dépasse le seuil sur Quads et Boussafou : le réentraînement se lance seul."); shift(s, 0.15);
   s.addChart(pres.charts.BAR, [
     { name: "Semaine normale", labels: ["Quads", "Smir", "Boussafou"], values: [3.33, 3.72, 3.06] },
     { name: "Après la canicule", labels: ["Quads", "Smir", "Boussafou"], values: [8.15, 7.23, 7.87] },
     { name: "Seuil de dérive", labels: ["Quads", "Smir", "Boussafou"], values: [6.67, 9.18, 6.67] }],
-    { x: 0.6, y: 1.4, w: 7.8, h: 5.3, barDir: "col", barGrouping: "clustered", chartColors: [HEX.accent6, HEX.accent3, HEX.dk2],
+    { x: 0.6, y: 1.4, w: 7.8, h: 5.05, barDir: "col", barGrouping: "clustered", chartColors: [HEX.accent6, HEX.accent3, HEX.dk2],
       showValue: true, dataLabelPosition: "outEnd", dataLabelFontSize: 12, dataLabelFormatCode: "0.0", dataLabelColor: HEX.dk1, dataLabelFontFace: "+mn-lt",
       showLegend: true, legendPos: "t", legendFontSize: 12, legendFontFace: "+mn-lt",
       catAxisLabelColor: HEX.accent5, valAxisLabelColor: HEX.accent5, catAxisLabelFontSize: 13, valAxisLabelFontSize: 11,
@@ -454,24 +481,27 @@ const cell = (t, fill, color = HEX.dk1, bold = false) => ({ text: t, options: { 
   pres.addSection({ title: section });
   s = slide("CONTENT", "Démonstration : l'application",
     "DÉMO EN DIRECT (2 à 3 min). Avant la soutenance : make up, puis ouvrir http://localhost:8081 dans le navigateur, la clé déjà enregistrée dans Réglages. À l'écran : 1) choisir une série (ex. Laâyoune), 2) laisser la date vide = J+1 ou choisir une date dans le calendrier, 3) Prévoir : la courbe de 24 h, le pic en rouge, la version du modèle et la source météo, 4) montrer l'alerte de pic. Le même code Flutter produit l'APK Android (capture de droite). Si le réseau ou l'API pose problème, cette slide sert de plan B : les captures montrent le même écran.");
+  lead(s, "Web et Android : on choisit une série et on obtient la courbe des 24 heures de demain.", 9.5);
   const web = fs.existsSync(CAP + "/web/webapp_forecast.png") ? CAP + "/web/webapp_forecast.png" : CAP + "/web/webapp_home.png";
   const andr = fs.existsSync(CAP + "/android/forecast.png") ? CAP + "/android/forecast.png" : CAP + "/android/home.png";
-  img(s, web, 0.6, 1.4, 8.6, 5.375, "Application web GridCast : prévision");
-  img(s, andr, 9.6, 1.4, 2.42, 5.375, "Application Android GridCast");
+  img(s, web, 0.6, 1.55, 8.36, 5.225, "Application web GridCast : prévision");
+  img(s, andr, 9.4, 1.55, 2.35, 5.225, "Application Android GridCast");
   s.addShape(pres.shapes.ROUNDED_RECTANGLE, { x: 10.4, y: 0.55, w: 2.3, h: 0.5, rectRadius: 0.08, fill: { color: HEX.accent3 }, line: { color: HEX.accent3 } });
   text(s, "EN DIRECT", { x: 10.4, y: 0.55, w: 2.3, h: 0.5, fontSize: 16, bold: true, color: C.background1, align: "center", valign: "middle" });
 
   // ================= 21. Node-RED =================
   s = slide("CONTENT", "Node-RED : l'alerte de pic pour l'exploitant",
     "Node-RED est l'outil d'intégration des exploitants. Toutes les heures, le flow appelle /forecast, calcule l'écart du pic à la moyenne du jour, et lève une alerte si l'écart dépasse le seuil. La clé et le seuil viennent de variables d'environnement : rien de secret dans flows.json. Chaîne : inject (1 h) → requête /forecast → calcul du pic → seuil dépassé ? → alerte + tableau de bord.");
-  img(s, CAP + "/web/nodered_editor.png", 0.6, 1.4, 6.4, 4.0, "Flow Node-RED d'alerte de pic");
-  img(s, CAP + "/web/nodered_dashboard.png", 7.3, 1.4, 5.4, 3.375, "Tableau de bord Node-RED");
+  lead(s, "À gauche, le flux Node-RED ; à droite, le tableau de bord où l'alerte de pic s'affiche.");
+  img(s, CAP + "/web/nodered_editor.png", 0.6, 1.55, 6.4, 4.0, "Flow Node-RED d'alerte de pic");
+  img(s, CAP + "/web/nodered_dashboard.png", 7.3, 1.55, 5.4, 3.375, "Tableau de bord Node-RED");
   card(s, 0.6, 5.75, 12.1, 0.9, C.background2);
   text(s, "Chaque heure : prévision → pic > moyenne + seuil ?  →  alerte", { x: 0.85, y: 5.75, w: 11.6, h: 0.9, fontSize: 19, bold: true, color: C.text2, valign: "middle", align: "center" });
 
   // ================= 22. 8 steps verified =================
   s = slide("CONTENT", "Le reste de la chaîne : 8 étapes vérifiées",
     "On ne refait pas en direct les commandes du terminal : elles prennent du temps (le réentraînement dure 17 à 38 minutes) et dépendent de Kubernetes. Elles ont été exécutées et mesurées lors des répétitions ; voici le résultat de chacune. La slide suivante montre la sortie réelle du terminal. Les commandes exactes sont dans scripts/demo.py et le guide 10.");
+  lead(s, "Trop longues pour le direct, ces étapes ont été exécutées et mesurées pendant les répétitions."); shift(s, 0.15);
   const demo = [["1", "Pipeline DVC", "reproductible", fa.FaCodeBranch], ["2", "Prefect + MLflow", "runs tracés", fa.FaCogs],
     ["3", "API /forecast", "24 valeurs, < 100 ms", fa.FaBolt], ["4", "Canicule", "dérive détectée", fa.FaThermometerHalf],
     ["5", "Réentraînement", "2 promus, 1 refusé", fa.FaShieldAlt], ["6", "Rolling update", "0 erreur / 3 652", fa.FaRocket],
@@ -490,7 +520,8 @@ const cell = (t, fill, color = HEX.dk1, bold = false) => ({ text: t, options: { 
   // ================= 23. Terminal proofs =================
   s = slide("CONTENT", "La preuve : sortie réelle du terminal",
     "Sortie réelle de python scripts/proofs.py, qui relit les rapports produits par les étapes 4 à 7 (reports/*.json). Étape 4 : la dérive apparaît sur Quads et Boussafou après la canicule. Étape 5 : les gates promeuvent Quads, Smir et Marrakech et gardent les autres champions (à MAPE égale, pas de promotion). Étapes 6 et 7 : 0 erreur sous charge. La qualité est aussi vérifiée par 49 tests pytest et 5 tests Flutter ; six vrais bugs ont été trouvés par ces mesures et les répétitions (keep-alive pendant le rolling update, refit FLAML avec une variable constante, port déjà pris, rollback non idempotent, connexion MLflow coupée, JVM H2O à court de mémoire).");
-  img(s, CAP + "/web/terminal_proofs.png", 0.6, 1.4, 9.4, 5.34, "Terminal : python scripts/proofs.py");
+  lead(s, "Le script relit les rapports des étapes et affiche les résultats : dérive, décisions des contrôles, 0 erreur."); shift(s, 0.15);
+  img(s, CAP + "/web/terminal_proofs.png", 0.6, 1.4, 9.0, 5.11, "Terminal : python scripts/proofs.py");
   bigStat(s, 10.35, 1.45, 2.4, "49", "tests pytest", C.accent1, 44);
   bigStat(s, 10.35, 3.2, 2.4, "5", "tests Flutter", C.accent4, 44);
   bigStat(s, 10.35, 4.95, 2.4, "6", "bugs réels trouvés et corrigés", C.accent3, 44);
@@ -500,6 +531,7 @@ const cell = (t, fill, color = HEX.dk1, bold = false) => ({ text: t, options: { 
   pres.addSection({ title: section });
   s = slide("CONTENT", "Limites et suite",
     "Soyez honnête sur les limites : données anciennes sans flux temps réel, un seul PC (kind au lieu d'un vrai cluster, MLflow sur SQLite, pas de TLS), sensibilité à la chaleur supposée, H2O absent du worker conteneurisé. Pour une mise en service chez un gestionnaire de réseau, il suffit de brancher un connecteur vers les compteurs à la place du simulateur et d'industrialiser l'hébergement : le modèle, l'API, les applications et l'orchestration ne changent pas. Perspectives : prévision probabiliste, dérive des entrées, GitOps, Prometheus / Grafana.");
+  lead(s, "Ce qu'un seul PC et des données anciennes n'ont pas permis, et la suite logique du projet."); shift(s, 0.15);
   card(s, 0.6, 1.5, 5.9, 3.3);
   await iconDot(s, fa.FaExclamationTriangle, 0.85, 1.75, 0.62, C.accent3);
   text(s, "Limites", { x: 1.7, y: 1.8, w: 4.5, h: 0.5, fontSize: 22, bold: true, color: C.text2 });
