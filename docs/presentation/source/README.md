@@ -8,6 +8,9 @@ Captures Orange attendues dans `docs/captures/02_orange/` (PNG, de préférence 
 `01_workflow.png`, `05_scatter_temperature.png`, `06_scatter_lag24.png`, `07_profil_horaire.png`,
 `08_correlations.png`, `10_test_and_score_zoom.png` (recadrage de `09_test_and_score.png` sur le tableau des scores).
 
+Captures de terminal (`docs/captures/web/terminal_*.png`) : rendu des sorties réelles de `dvc status`, `/ready`,
+`/forecast` et `python scripts/proofs.py` (résultats des étapes 4 à 7 de la démo, lus dans `reports/*.json`).
+
 Reconstruction (Node 20+) :
 ```powershell
 cd docs\presentation\source

@@ -134,7 +134,7 @@ simulator.heatwave.pct_per_c`) : en 2017, la charge de Tétouan ne réagit pas �
 |---|---|---|
 | App Flutter (prévision J+1, version du modèle, alerte de pic) : Android (APK) et web (`make web-build web-up` → http://localhost:8081) | `mobile/gridcast_app/` | [08](docs/guide_manuel/08_flutter.md) |
 | Flow Node-RED (alerte horaire de pic, tableau de bord) : `.\nodered\start.ps1` → http://127.0.0.1:1880/ui | `nodered/flows.json` | [07](docs/guide_manuel/07_nodered.md) |
-| Présentation de soutenance (32 diapositives, notes de l'orateur) | `docs/presentation/GridCast_Maroc_soutenance.pptx` | — |
+| Présentation de soutenance (25 diapositives, une idée par slide, notes de l'orateur) | `docs/presentation/GridCast_Maroc_soutenance.pptx` | — |
 | Explication du projet et des technologies, questions du jury | [docs/explication_projet.md](docs/explication_projet.md) | — |
 | Démo en 8 étapes chronométrées | `python scripts/demo.py --list` | [10](docs/guide_manuel/10_repetition_demo.md) |
 | Plan du rapport | — | [11](docs/guide_manuel/11_plan_rapport.md) |
