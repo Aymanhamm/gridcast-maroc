@@ -24,3 +24,14 @@ Sans reconstruire, on peut aussi coller les captures directement dans PowerPoint
 ## Texte à lire (notes de l'orateur)
 
 Le texte à lire à voix haute pour chaque slide est dans `notes_lecture.py`. Après un `node build_deck.js`, relancer `python notes_lecture.py ../GridCast_Maroc_soutenance.pptx` pour le remettre dans les notes.
+
+## Présentation « pitch » (cours de communication)
+
+`build_pitch.js` génère `docs/presentation/GridCast_Maroc_pitch.pptx` : 16 slides, un seul visuel par slide,
+la source de chaque chiffre en bas de slide et un texte à lire dans les notes de l'orateur.
+Les données du graphique « prévision vs réalité » sont dans `pitch_backtest_quads.json`
+(extrait de `reports/backtest_predictions.parquet`).
+
+```
+PPTX_SKILL=<dossier du skill pptx> NODE_PATH="$(pwd)/node_modules" node build_pitch.js <sortie.pptx>
+```
